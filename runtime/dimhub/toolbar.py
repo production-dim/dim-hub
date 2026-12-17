@@ -55,25 +55,21 @@ def build(hub, parent=None, bar=None):
         bar.clear()
     bar.setIconSize(QtCore.QSize(px, px))
     bar.setStyleSheet(_qss(t))
-    if size_key == "icon" or title_mode == "none":
-        style = Qt.ToolButtonIconOnly
-    elif size_key == "large":
-        style = Qt.ToolButtonTextUnderIcon
-    else:
-        style = Qt.ToolButtonTextBesideIcon
-    bar.setToolButtonStyle(style)
+    bar.setToolButtonStyle(tool_button_style(s))
 
     hub_btn = QtWidgets.QToolButton()
     hub_btn.setObjectName("hubButton")
-    hub_btn.setIcon(QtGui.QIcon(icons.logo_pixmap(t, px)))
+    # Bare hub glyph (no tile) so it fills the same space as the tool icons beside it.
+    hub_btn.setIcon(QtGui.QIcon(icons.pixmap("hub", t["accent"], px)))
     hub_btn.setIconSize(QtCore.QSize(px, px))
     pending = len(hub.updates()) + len(hub.new_tools()) + (1 if hub.runtime_update() and not hub.runtime_staged else 0)
     hub_btn.setToolTip("DIM Hub Manager" + ("  -  {} update(s) / new tool(s) waiting".format(pending) if pending else ""))
     hub_btn.setText("DIM Hub ({})".format(pending) if pending else "DIM Hub")
     if pending:
         hub_btn.setObjectName("hubButtonAlert")
-    # The hub button always shows its name (and update count), whatever the tool buttons use.
-    hub_btn.setToolButtonStyle(Qt.ToolButtonTextUnderIcon if size_key == "large" else Qt.ToolButtonTextBesideIcon)
+    # The hub button always shows its name (and update count) to the right of its icon,
+    # at the same icon size as the tool buttons, whatever style the tool buttons use.
+    hub_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
     from . import open_manager
     hub_btn.clicked.connect(lambda: open_manager())
     bar.addWidget(hub_btn)
@@ -236,9 +232,19 @@ def refresh(hub):
 _suite_docked = None
 
 
+def tool_button_style(settings):
+    """Button style of the tool buttons, from Toolbar > Button size / Title."""
+    size_key = settings.get("Toolbar", "ButtonSize") or "medium"
+    if size_key == "icon" or settings.get("Toolbar", "TitleMode") == "none":
+        return Qt.ToolButtonIconOnly
+    if size_key == "large":
+        return Qt.ToolButtonTextUnderIcon
+    return Qt.ToolButtonTextBesideIcon
+
+
 def attach_suite_bar(hub, hub_bar=None):
-    """Style the shared DIM Tools toolbar like the DIM Hub bar (icon + name on every
-    button) and dock it right after the DIM Hub button, once per session and again
+    """Style the shared DIM Tools toolbar like the DIM Hub bar (Toolbar > Button size:
+    icon only, or icon + name) and dock it right after the DIM Hub button, once per session and again
     whenever that toolbar is recreated. Returns True if the bar was found."""
     global _suite_docked
     main = host.main_window()
@@ -252,7 +258,7 @@ def attach_suite_bar(hub, hub_bar=None):
     t = themes.get(hub.settings.get("Toolbar", "Theme"))
     px = SIZES.get(hub.settings.get("Toolbar", "ButtonSize") or "medium", 24)
     suite.setIconSize(QtCore.QSize(px, px))
-    suite.setToolButtonStyle(Qt.ToolButtonTextUnderIcon if hub.settings.get("Toolbar", "ButtonSize") == "large" else Qt.ToolButtonTextBesideIcon)
+    suite.setToolButtonStyle(tool_button_style(hub.settings))
     suite.setStyleSheet(_qss(t, SUITE_NAME))
     if hub_bar is not None and hub_bar.isVisible() and not hub_bar.isFloating() and _suite_docked is not suite:
         main.insertToolBar(hub_bar, suite)   # suite before hub ...
