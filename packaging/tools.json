@@ -7,7 +7,7 @@
       "name": "VT DIM Exporter",
       "source": "VT_DIM_EXPORTER",
       "version": "1.0.0",
-      "category": "Virtual Tour",
+      "category": "Render",
       "description": "Prepares and exports scenes for DIM virtual tours step by step: glass split, cleanup and optimization.",
       "changelog": [
         {
@@ -24,7 +24,7 @@
       "name": "DIM Geometry Optimizer",
       "source": "DIM_GeoOptimizer",
       "version": "1.0.0",
-      "category": "Virtual Tour",
+      "category": "Render",
       "description": "Earlier version of VT DIM Exporter: finds glass, splits it and optimizes geometry for virtual tours.",
       "changelog": [
         {
@@ -41,7 +41,7 @@
       "name": "DIM Planter Builder",
       "source": "DIM_PlanterBuilder",
       "version": "1.0.0",
-      "category": "Vegetation",
+      "category": "Modeling",
       "description": "Builds dense, varied planter borders along splines with trailing, body, tall and accent plants.",
       "changelog": [
         {
@@ -58,7 +58,7 @@
       "name": "LDS Assets Organizer",
       "source": "LDS_AssetsOrganizer",
       "version": "1.0.0",
-      "category": "Vegetation",
+      "category": "Organization",
       "description": "Sets G-Buffer object IDs and sorts vegetation assets into the LDS > VEG layer hierarchy.",
       "changelog": [
         {
@@ -75,7 +75,7 @@
       "name": "Geometry Renamer",
       "source": "Geometry_Renamer",
       "version": "1.0.0",
-      "category": "Scene Organization",
+      "category": "Organization",
       "description": "Renames the selection to the standard SM_ category names with automatic numbering.",
       "changelog": [
         {
@@ -92,7 +92,7 @@
       "name": "SM Renamer",
       "source": "SM_Renamer",
       "version": "1.0.0",
-      "category": "Scene Organization",
+      "category": "Organization",
       "description": "Earlier SM_ renamer: one object gets the base name, several get _001, _002 and so on.",
       "changelog": [
         {
@@ -109,7 +109,7 @@
       "name": "SCN Layer Organizer",
       "source": "SCN_LayerOrganizer",
       "version": "1.0.0",
-      "category": "Scene Organization",
+      "category": "Organization",
       "description": "Sorts cameras, lights and geometry into the standard DIM layer structure.",
       "changelog": [
         {
@@ -126,7 +126,7 @@
       "name": "Mapping Tool",
       "source": "MappingTool",
       "version": "1.0.0",
-      "category": "Materials & UV",
+      "category": "Modeling",
       "description": "Applies box UVW mapping to the selection with a real-world gizmo size in meters.",
       "changelog": [
         {
@@ -143,7 +143,7 @@
       "name": "Viewport Capture",
       "source": "ViewportCapture",
       "version": "1.0.1",
-      "category": "Viewport",
+      "category": "Capture",
       "description": "Captures the viewport cropped to the safe frame and copies it to the clipboard.",
       "changelog": [
         {
@@ -167,7 +167,7 @@
       "name": "Viewport Recorder",
       "source": "ViewportRecorder",
       "version": "1.0.0",
-      "category": "Viewport",
+      "category": "Capture",
       "description": "Records the viewport over a frame range and saves an H.264 MP4 next to the scene.",
       "changelog": [
         {

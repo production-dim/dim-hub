@@ -187,6 +187,54 @@ class FlowLayout(QtWidgets.QLayout):
         return y + line_h - rect.y() + m.bottom()
 
 
+# Studio categories always shown first, in this order; any other category follows.
+CATEGORY_ORDER = ("Organization", "Modeling", "Capture", "Render")
+
+
+class CategoryChips(QtWidgets.QWidget):
+    """Row of filter buttons: All, then one per category with its tool count."""
+    changed = Signal()
+
+    def __init__(self, parent=None):
+        super(CategoryChips, self).__init__(parent)
+        self._value = None
+        self._buttons = {}
+        self._lay = QtWidgets.QHBoxLayout(self)
+        self._lay.setContentsMargins(0, 0, 0, 0)
+        self._lay.setSpacing(8)
+
+    def currentData(self):
+        return self._value
+
+    def set_categories(self, counts):
+        """counts: {category: number of tools in the current tab}."""
+        extra = sorted(c for c in counts if c not in CATEGORY_ORDER)
+        names = [None] + list(CATEGORY_ORDER) + extra
+        if self._value not in names:
+            self._value = None
+        clear_layout(self._lay)
+        self._buttons = {}
+        total = sum(counts.values())
+        for name in names:
+            n = total if name is None else counts.get(name, 0)
+            b = QtWidgets.QPushButton("{}  {}".format(name or "All", n))
+            b.setObjectName("filterChip")
+            b.setCheckable(True)
+            b.setChecked(name == self._value)
+            b.setEnabled(n > 0 or name == self._value)
+            b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _=False, v=name: self._pick(v))
+            self._lay.addWidget(b)
+            self._buttons[name] = b
+        self._lay.addStretch(1)
+
+    def _pick(self, value):
+        self._value = value
+        for name, b in self._buttons.items():
+            b.setChecked(name == value)
+        self.changed.emit()
+
+
 def clear_layout(layout):
     while layout.count():
         item = layout.takeAt(0)

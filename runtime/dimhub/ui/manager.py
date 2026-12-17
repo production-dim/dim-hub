@@ -5,7 +5,7 @@ from ..qt import QtCore, QtGui, QtWidgets, Qt
 from ..version import APP_NAME, REPO_URL, RUNTIME_VERSION
 from . import icons, theme as themes
 from .cards import CARD_MIN_W, PackageCard
-from .widgets import FlowLayout, TabButton, clear_layout
+from .widgets import FlowLayout, TabButton, clear_layout, CategoryChips
 
 TABS = (("discover", "Discover"), ("installed", "Installed"), ("updates", "Updates"))
 SORTS = (("toolbar", "Toolbar order"), ("name", "Name"), ("category", "Category"), ("recent", "Recently installed"))
@@ -131,7 +131,7 @@ class ManagerWindow(QtWidgets.QDialog):
         fbar = QtWidgets.QWidget()
         fbar.setObjectName("filterBar")
         fl = QtWidgets.QHBoxLayout(fbar)
-        fl.setContentsMargins(18, 10, 18, 12)
+        fl.setContentsMargins(18, 10, 18, 10)
         fl.setSpacing(18)
         self.search = QtWidgets.QLineEdit()
         self.search.setPlaceholderText("Search tools")
@@ -139,10 +139,6 @@ class ManagerWindow(QtWidgets.QDialog):
         self.search_action = self.search.addAction(QtGui.QIcon(), QtWidgets.QLineEdit.LeadingPosition)
         self.search.textChanged.connect(self.refresh_view)
         fl.addWidget(self.search, 1)
-        self.category = QtWidgets.QComboBox()
-        self.category.setFixedWidth(180)
-        self.category.currentIndexChanged.connect(self.refresh_view)
-        fl.addWidget(self.category)
         self.sort = QtWidgets.QComboBox()
         self.sort.setFixedWidth(186)
         for key, label in SORTS:
@@ -157,6 +153,16 @@ class ManagerWindow(QtWidgets.QDialog):
         self.btn_update_all.clicked.connect(self.update_all)
         fl.addWidget(self.btn_update_all)
         root.addWidget(fbar)
+
+        # category filter buttons
+        cbar = QtWidgets.QWidget()
+        cbar.setObjectName("categoryBar")
+        cl = QtWidgets.QHBoxLayout(cbar)
+        cl.setContentsMargins(18, 0, 18, 12)
+        self.category = CategoryChips()
+        self.category.changed.connect(self.refresh_view)
+        cl.addWidget(self.category)
+        root.addWidget(cbar)
 
         # runtime-update banner
         self.banner = QtWidgets.QFrame()
@@ -283,15 +289,10 @@ class ManagerWindow(QtWidgets.QDialog):
         return out
 
     def _sync_categories(self):
-        current = self.category.currentData()
-        self.category.blockSignals(True)
-        self.category.clear()
-        self.category.addItem("All", None)
-        for c in self.hub.categories():
-            self.category.addItem(c, c)
-        idx = self.category.findData(current)
-        self.category.setCurrentIndex(idx if idx >= 0 else 0)
-        self.category.blockSignals(False)
+        counts = {}
+        for v in self._views():
+            counts[v["category"]] = counts.get(v["category"], 0) + 1
+        self.category.set_categories(counts)
 
     def refresh_view(self):
         if not hasattr(self, "t"):

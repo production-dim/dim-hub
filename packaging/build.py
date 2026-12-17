@@ -296,7 +296,7 @@ def detect_changes(cfg, notes):
             "changelog": [{"version": "1.0.0", "date": today, "notes": [notes or "First release on DIM Hub."]}],
         })
         changed_cfg = True
-        print("  + new tool found: {} ({}) - set its category/description in tools.json".format(name, tid))
+        print("  + new tool found: {} ({}) - set its category (Organization, Modeling, Capture or Render) and description in tools.json".format(name, tid))
 
     # Changed tools: same version as last build but different files -> patch bump.
     for tool in cfg["tools"]:

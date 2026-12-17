@@ -60,7 +60,8 @@ def qss(t):
 QDialog#managerWindow, QWidget#managerRoot {{
     background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {bg}, stop:1 {bg2});
 }}
-QWidget#header, QWidget#tabBar, QWidget#filterBar {{ background: transparent; border-bottom: 1px solid {border}; }}
+QWidget#header, QWidget#tabBar, QWidget#categoryBar {{ background: transparent; border-bottom: 1px solid {border}; }}
+QWidget#filterBar {{ background: transparent; }}
 QWidget#footer {{ background: transparent; border-top: 1px solid {border}; }}
 QAbstractButton#tab {{ font-size: 15px; }}
 QLabel#appTitle {{ font-size: 19px; font-weight: 700; color: {text}; }}
@@ -122,6 +123,13 @@ QLabel#cardTitle {{ font-size: 16px; font-weight: 700; color: {text}; background
 QLabel#cardMeta {{ font-size: 12px; color: {text_dim}; background: transparent; }}
 QLabel#cardDesc {{ font-size: 12px; color: {text_dim}; background: transparent; }}
 QLabel#iconTile {{ background: {bg}; border: 1px solid {border}; border-radius: 10px; }}
+QPushButton#filterChip {{
+    background: transparent; color: {text_dim}; border: 1px solid {border}; border-radius: 15px;
+    padding: 5px 14px; font-size: 13px; min-height: 18px;
+}}
+QPushButton#filterChip:hover {{ border-color: {accent}; color: {text}; }}
+QPushButton#filterChip:checked {{ background: {accent_fill}; border-color: {accent}; color: {accent_light}; font-weight: 600; }}
+QPushButton#filterChip:disabled {{ color: {text_muted}; border-color: {border}; }}
 QLabel#chip {{
     background: {badge}; color: {text_dim}; border-radius: 8px; padding: 2px 8px; font-size: 11px;
 }}
