@@ -79,7 +79,10 @@ The **DIM Hub** toolbar button turns orange and shows how many updates are waiti
 Nothing installs without your click. To change how often it checks, or to let updates install
 without asking, go to **Settings > Updates**.
 
-After a **DIM Hub** update, restart 3ds Max to finish. Tool updates work right away.
+- **Tool updates** need no restart: if the tool is open it closes, and the next **Run** uses the new
+  version.
+- **DIM Hub updates** finish after a restart: DIM Hub offers **Restart 3ds Max** (it asks you to save
+  first and reopens the same scene) or **Later** (the update applies the next time you open 3ds Max).
 
 ---
 

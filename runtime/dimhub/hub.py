@@ -92,6 +92,7 @@ class Hub(QtCore.QObject):
     changed = Signal()            # registry, catalog or settings changed
     busy_changed = Signal(str)    # "" when idle
     notify = Signal(str, str)     # level (info|error), message
+    runtime_ready = Signal(str)   # a DIM Hub update was downloaded; restart to finish
 
     def __init__(self):
         super(Hub, self).__init__()
@@ -239,6 +240,7 @@ class Hub(QtCore.QObject):
         def done(staged, error):
             if error is None:
                 try:
+                    self._reset_tool(pkg_id)
                     installer.activate(pkg_id, staged)
                 except Exception as exc:  # noqa: BLE001
                     log.error("Activate failed")
@@ -284,6 +286,7 @@ class Hub(QtCore.QObject):
                     installer.activate_runtime(staged)
                     self.runtime_staged = True
                     self.notify.emit("info", "DIM Hub {} downloaded. Restart 3ds Max to finish.".format(info["version"]))
+                    self.runtime_ready.emit(info["version"])
                 except Exception as exc:  # noqa: BLE001
                     error = exc
             if error is not None:
@@ -293,6 +296,21 @@ class Hub(QtCore.QObject):
                 callback(error is None, error)
 
         self.runner(lambda: installer.fetch_runtime(info), done)
+
+    def _reset_tool(self, pkg_id):
+        """After an update the next Run must load the new code, without restarting
+        3ds Max: close any window the old version left open and drop its state."""
+        g = self._tool_globals.pop(pkg_id, None)
+        if not g:
+            return
+        from .qt import QtWidgets
+        for value in list(g.values()):
+            if isinstance(value, QtWidgets.QWidget):
+                try:
+                    value.close()
+                except RuntimeError:  # already deleted on the C++ side
+                    pass
+        log.info("Reset " + pkg_id + " for the new version")
 
     def run(self, pkg_id):
         """Execute a tool. Each tool keeps one persistent globals dict, so a

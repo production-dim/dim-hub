@@ -26,7 +26,24 @@ def get_hub():
         host.warm_dirs()  # main thread: background jobs then never touch pymxs
         from .hub import Hub
         _hub = Hub()
+        _hub.runtime_ready.connect(show_restart_prompt)
     return _hub
+
+
+_restart_dialog = None
+
+
+def show_restart_prompt(version):
+    """Offer to restart 3ds Max now that a DIM Hub update is staged."""
+    global _restart_dialog
+    from .ui import theme
+    from .ui.dialogs import RestartDialog
+    hub = get_hub()
+    _restart_dialog = RestartDialog(hub, theme.get(hub.settings.get("Themes", "Manager")), version, host.main_window())
+    _restart_dialog.show()
+    _restart_dialog.raise_()
+    _restart_dialog.activateWindow()
+    return _restart_dialog
 
 
 def _app():

@@ -470,3 +470,37 @@ class ToolbarDialog(FramedDialog):
         from .. import toolbar
         toolbar.refresh(self.hub)
         self.close()
+
+
+class RestartDialog(FramedDialog):
+    """Shown when a DIM Hub update has been downloaded: restart 3ds Max now or later."""
+
+    def __init__(self, hub, t, version, parent=None):
+        super(RestartDialog, self).__init__("DIM Hub {} is ready".format(version), t, "restartDialog", parent, size=(520, 230))
+        lay = QtWidgets.QVBoxLayout(self.body)
+        lay.setContentsMargins(24, 18, 24, 20)
+        lay.setSpacing(14)
+        lay.addWidget(_label("Restart 3ds Max to finish the update. You will be asked to save your scene "
+                             "first, and 3ds Max reopens with the same scene.", "pageText"))
+        lay.addStretch(1)
+        row = QtWidgets.QHBoxLayout()
+        row.addStretch(1)
+        later = QtWidgets.QPushButton("Later")
+        later.setObjectName("ghostButton")
+        later.setCursor(Qt.PointingHandCursor)
+        later.clicked.connect(self.close)
+        now = QtWidgets.QPushButton("  Restart 3ds Max")
+        now.setObjectName("primaryButton")
+        now.setIcon(icons.icon("refresh", t["accent_light"] if "accent_light" in t else t["accent"], 16))
+        now.setCursor(Qt.PointingHandCursor)
+        now.setDefault(True)
+        now.clicked.connect(self._restart)
+        row.addWidget(later)
+        row.addWidget(now)
+        lay.addLayout(row)
+
+    def _restart(self):
+        from .. import host
+        self.hide()
+        if not host.restart_max():  # save prompt cancelled: keep the offer open
+            self.show()

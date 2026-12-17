@@ -5,6 +5,7 @@ pymxs calls must only be made from the main thread.
 """
 
 import os
+import sys
 
 try:
     from pymxs import runtime as rt
@@ -70,6 +71,38 @@ def file_in(path):
     """Evaluate a MAXScript file (used to register generated macroScripts)."""
     if IN_MAX and os.path.isfile(path):
         rt.fileIn(path)
+
+
+def restart_command(exe, pid, scene=""):
+    """PowerShell (hidden) that waits for this 3ds Max to exit, then starts it again,
+    reopening the scene. Encoded so paths with spaces/quotes need no escaping."""
+    import base64
+    q = lambda s: "'" + s.replace("'", "''") + "'"
+    script = "Wait-Process -Id {} -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2; ".format(int(pid))
+    script += "Start-Process -FilePath {}".format(q(exe))
+    if scene:
+        script += " -ArgumentList {}".format(q('"' + scene + '"'))
+    return ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden",
+            "-EncodedCommand", base64.b64encode(script.encode("utf-16-le")).decode("ascii")]
+
+
+def restart_max():
+    """Ask to save the scene, close 3ds Max and start it again. Returns False if
+    the user cancelled the save prompt (nothing happens then)."""
+    import subprocess
+    if not IN_MAX:
+        print("[DIM Hub] restart_max: preview mode, 3ds Max would restart now")
+        return True
+    if not rt.checkForSave():
+        return False
+    scene = str(rt.maxFilePath) + str(rt.maxFileName) if str(rt.maxFileName) else ""
+    exe = os.path.join(max_dir("maxroot"), "3dsmax.exe")
+    if not os.path.isfile(exe):
+        exe = sys.executable
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen(restart_command(exe, os.getpid(), scene), creationflags=flags, close_fds=True)
+    rt.quitMax(rt.Name("noPrompt"))
+    return True
 
 
 def message_box(text, title="DIM Hub"):
