@@ -192,8 +192,9 @@ class PackageCard(QtWidgets.QFrame):
                 self._act(m, "Hide from toolbar", "eye-off", "hide")
             if v.get("remote"):
                 self._act(m, "Reinstall", "refresh", "install")
-            m.addSeparator()
-            self._act(m, "Uninstall", "trash", "uninstall", self.theme["danger"])
+            if not v.get("required"):
+                m.addSeparator()
+                self._act(m, "Uninstall", "trash", "uninstall", self.theme["danger"])
         else:
             self._act(m, "Install", "download", "install")
         return m

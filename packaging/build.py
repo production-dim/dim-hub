@@ -291,6 +291,8 @@ def build_tool(tool, author, workdir):
     entry_meta.update({"kind": kind, "order": order})
     entry_meta.update({"asset": zip_name, "icon_asset": icon_name, "sha256": sha256(zip_path), "size": zip_path.stat().st_size,
                        "draft": bool(tool.get("draft"))})
+    if tool.get("required"):
+        entry_meta["required"] = True  # DIM Hub installs it by itself on every workstation
     return entry_meta
 
 

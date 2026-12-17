@@ -179,6 +179,13 @@ def _background_update_check(force=False):
         if not result:
             return
         toolbar.schedule_refresh(hub)
+        required = hub.missing_required()
+        if required:
+            # Tools every DIM workstation must have (e.g. DIM Auto Collect): installed without asking.
+            names = ", ".join(p["name"] for p in hub.catalog_packages().values() if p["id"] in required)
+            hub.install_many(required, lambda *_: toolbar.refresh(hub))
+            host.prompt("DIM Hub: installing {}...".format(names))
+            return
         if s.get("Updates", "AutoInstallPackages") and hub.updates():
             hub.install_many([v["id"] for v in hub.updates()], lambda *_: toolbar.refresh(hub))
             host.prompt("DIM Hub: installing {} tool update(s)...".format(len(hub.updates())))

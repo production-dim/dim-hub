@@ -24,7 +24,8 @@
             "First release on DIM Hub."
           ]
         }
-      ]
+      ],
+      "required": true
     },
     {
       "id": "vt_dim_exporter",

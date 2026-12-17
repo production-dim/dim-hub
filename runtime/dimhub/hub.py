@@ -128,6 +128,7 @@ class Hub(QtCore.QObject):
             "remote": remote,
             "kind": (local or {}).get("kind") or (remote or {}).get("kind") or "python",
             "order": (local or {}).get("order", (remote or {}).get("order")),
+            "required": bool((remote or {}).get("required")),
         }
         view["version"] = view["installed_version"] or view["latest"] or "0.0.0"
         view["has_update"] = bool(local and remote and catalog.is_newer(remote["version"], local["version"]))
@@ -310,6 +311,10 @@ class Hub(QtCore.QObject):
 
         self.runner(lambda: installer.fetch_package(remote), done)
 
+    def missing_required(self):
+        """Catalog tools marked required that are not installed yet."""
+        return [p["id"] for p in self.catalog_packages().values() if p.get("required") and p["id"] not in self.registry]
+
     def install_many(self, ids, callback=None):
         ids = list(ids)
 
@@ -324,6 +329,9 @@ class Hub(QtCore.QObject):
 
     def uninstall(self, pkg_id):
         name = self.registry.get(pkg_id, {}).get("name", pkg_id)
+        if pkg_id in [p["id"] for p in self.catalog_packages().values() if p.get("required")]:
+            self.notify.emit("info", "{} is part of every DIM workstation and stays installed.".format(name))
+            return False
         try:
             result = installer.uninstall(pkg_id)
         except Exception as exc:  # noqa: BLE001

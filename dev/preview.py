@@ -55,9 +55,13 @@ hub.install("mapping_tool")   # reinstall: still one entry
 assert [e["hub_id"] for e in suitebar.entries()].count("mapping_tool") == 1
 
 # Uninstall + reinstall of the installer tool.
-hub.uninstall("dim_auto_collect")
+assert hub.uninstall("dim_auto_collect") is False and "dim_auto_collect" in hub.registry   # required: stays
+installer.uninstall("dim_auto_collect")
+hub.registry = installer.load_registry()
 assert "dim_auto_collect" not in hub.registry and not (DEV_ROOT / "packages" / "dim_auto_collect").exists()
+assert hub.missing_required() == ["dim_auto_collect"], hub.missing_required()
 hub.install("dim_auto_collect")
+assert hub.missing_required() == []
 assert hub.registry["dim_auto_collect"]["kind"] == "installer"
 assert not errors, errors
 

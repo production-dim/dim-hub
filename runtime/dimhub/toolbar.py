@@ -27,10 +27,13 @@ QToolBar#{name} QToolButton {{
     background: transparent; color: {text}; border: 1px solid transparent; border-radius: 6px;
     padding: 3px 6px; font-family: "Segoe UI"; font-size: 11px;
 }}
-QToolBar#{name} QToolButton:hover {{ background: {accent_fill}; border-color: {accent}; color: {accent_light}; }}
 QToolBar#{name} QToolButton#hubButton {{ border-color: {border_strong}; }}
 QToolBar#{name} QToolButton#hubButtonAlert {{ border-color: {accent}; background: {accent_fill}; color: {accent_light}; font-weight: 600; }}
-QToolBar#{name} QToolButton:checked {{ border-color: {border_strong}; }}
+QToolBar#{name} QToolButton:checked {{ border-color: {accent}; background: {accent_fill}; color: {accent_light}; }}
+QToolBar#{name} QToolButton:hover, QToolBar#{name} QToolButton#hubButton:hover,
+QToolBar#{name} QToolButton:pressed, QToolBar#{name} QToolButton#hubButton:pressed {{
+    background: {accent_fill}; border-color: {accent}; color: {accent_light};
+}}
 """.format(name=name, **t)
 
 
