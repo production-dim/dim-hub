@@ -314,7 +314,7 @@ class ManagerWindow(QtWidgets.QDialog):
         clear_layout(self.flow)
         clear_layout(self.empty_layout)
         views = self._filtered(self._views())
-        draggable = self.tab == "installed" and self.sort.currentData() == "toolbar" and not self.search.text()
+        draggable = False  # toolbar order is the tool number (NN), shared with the DIM Tools toolbar
         full = bool(self.hub.settings.get("General", "FullCards"))
         for v in views:
             card = PackageCard(

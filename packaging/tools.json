@@ -3,14 +3,34 @@
   "author": "DIM Studio",
   "_local_only_comment": "dim_tools folders listed here stay on this PC: never added to DIM Hub or published.",
   "local_only": [
-    "DIM_AutoCollect",
     "SM_Renamer"
   ],
+  "_draft_comment": "Tools with \"draft\": true are built into dist/catalog.local.json for testing only: never in catalog.json, never uploaded. Remove the flag to publish.",
   "tools": [
+    {
+      "id": "dim_auto_collect",
+      "name": "DIM Auto Collect",
+      "source": "00_DIM_Auto_Collect",
+      "order": 0,
+      "version": "2.0.0",
+      "category": "Organization",
+      "description": "Always active: when 3ds Max closes it offers to collect the scene assets into the project's 00.MAPS folder.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "2.0.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
     {
       "id": "vt_dim_exporter",
       "name": "VT DIM Exporter",
       "source": "VT_DIM_EXPORTER",
+      "order": 1,
       "version": "1.0.0",
       "category": "Render",
       "description": "Prepares and exports scenes for DIM virtual tours step by step: glass split, cleanup and optimization.",
@@ -28,6 +48,7 @@
       "id": "dim_geo_optimizer",
       "name": "DIM Geometry Optimizer",
       "source": "DIM_GeoOptimizer",
+      "order": 2,
       "version": "1.0.0",
       "category": "Render",
       "description": "Earlier version of VT DIM Exporter: finds glass, splits it and optimizes geometry for virtual tours.",
@@ -45,6 +66,7 @@
       "id": "dim_planter_builder",
       "name": "DIM Planter Builder",
       "source": "DIM_PlanterBuilder",
+      "order": 3,
       "version": "1.0.0",
       "category": "Modeling",
       "description": "Builds dense, varied planter borders along splines with trailing, body, tall and accent plants.",
@@ -62,6 +84,7 @@
       "id": "lds_assets_organizer",
       "name": "LDS Assets Organizer",
       "source": "LDS_AssetsOrganizer",
+      "order": 4,
       "version": "1.0.0",
       "category": "Organization",
       "description": "Sets G-Buffer object IDs and sorts vegetation assets into the LDS > VEG layer hierarchy.",
@@ -79,6 +102,7 @@
       "id": "geometry_renamer",
       "name": "Geometry Renamer",
       "source": "Geometry_Renamer",
+      "order": 5,
       "version": "1.0.0",
       "category": "Organization",
       "description": "Renames the selection to the standard SM_ category names with automatic numbering.",
@@ -96,6 +120,7 @@
       "id": "scn_layer_organizer",
       "name": "SCN Layer Organizer",
       "source": "SCN_LayerOrganizer",
+      "order": 6,
       "version": "1.0.0",
       "category": "Organization",
       "description": "Sorts cameras, lights and geometry into the standard DIM layer structure.",
@@ -113,6 +138,7 @@
       "id": "mapping_tool",
       "name": "Mapping Tool",
       "source": "MappingTool",
+      "order": 7,
       "version": "1.0.0",
       "category": "Modeling",
       "description": "Applies box UVW mapping to the selection with a real-world gizmo size in meters.",
@@ -130,6 +156,7 @@
       "id": "viewport_capture",
       "name": "Viewport Capture",
       "source": "ViewportCapture",
+      "order": 8,
       "version": "1.0.1",
       "category": "Capture",
       "description": "Captures the viewport cropped to the safe frame and copies it to the clipboard.",
@@ -154,9 +181,181 @@
       "id": "viewport_recorder",
       "name": "Viewport Recorder",
       "source": "ViewportRecorder",
+      "order": 9,
       "version": "1.0.0",
       "category": "Capture",
       "description": "Records the viewport over a frame range and saves an H.264 MP4 next to the scene.",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_slope_between_points",
+      "name": "DIM Slope Between Points",
+      "source": "10_DIM_Slope_Between_Points",
+      "order": 10,
+      "version": "1.7.0",
+      "category": "Modeling",
+      "description": "Sets the slope between two reference points directly in the active Edit Poly.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "1.7.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_corona_bitmap_drop",
+      "name": "DIM Corona Bitmap Drop",
+      "source": "11_DIM_Corona_Bitmap_Drop",
+      "order": 11,
+      "version": "1.3.0",
+      "category": "Render",
+      "description": "Drag images from Explorer into the Slate Material Editor to create one CoronaBitmap per file.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "1.3.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_connect_multi",
+      "name": "DIM Connect Multi",
+      "source": "12_DIM_Connect_Multi",
+      "order": 12,
+      "version": "1.1.0",
+      "category": "Modeling",
+      "description": "Connects a saved vertex A to many vertices at once by splitting the existing faces.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_slate_copy_paste",
+      "name": "DIM Slate Copy Paste",
+      "source": "13_DIM_Slate_Copy_Paste",
+      "order": 13,
+      "version": "1.1.0",
+      "category": "Organization",
+      "description": "Copy and paste Slate Material Editor nodes with Ctrl+C / Ctrl+V between 3ds Max sessions.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_multi_assign",
+      "name": "DIM Multi Assign",
+      "source": "14_DIM_Multi_Assign",
+      "order": 14,
+      "version": "1.5.0",
+      "category": "Render",
+      "description": "Pick a material from the scene and assign it to the selected geometry in one step.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "1.5.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_drop_to_surface",
+      "name": "DIM Drop To Surface",
+      "source": "15_DIM_Drop_To_Surface",
+      "order": 15,
+      "version": "1.0.0",
+      "category": "Modeling",
+      "description": "Drops the selected objects straight down in world Z until they rest on the surface below.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_connect_multi_side_by_side",
+      "name": "DIM Connect Multi Side By Side",
+      "source": "16_DIM_Connect_Multi_Side_By_Side",
+      "order": 16,
+      "version": "1.0.0",
+      "category": "Modeling",
+      "description": "Connects the side edges of a strip of faces, previewing the connections before applying them.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_reference_rotation_z",
+      "name": "DIM Reference Rotation Z",
+      "source": "17_DIM_Reference_Rotation_Z",
+      "order": 17,
+      "version": "1.0.0",
+      "category": "Modeling",
+      "description": "Reference rotation with the Z axis fixed: rotates the selection around Z to match a picked direction.",
+      "draft": true,
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-17",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_align_by_points",
+      "name": "DIM Align By Points",
+      "source": "18_DIM_Align_By_Points",
+      "order": 18,
+      "version": "1.0.0",
+      "category": "Modeling",
+      "description": "Aligns and scales an object by two points picked on it and two matching points on the target.",
+      "draft": true,
       "changelog": [
         {
           "version": "1.0.0",

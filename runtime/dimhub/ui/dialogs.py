@@ -421,17 +421,21 @@ class ToolbarDialog(FramedDialog):
         lay = QtWidgets.QVBoxLayout(self.body)
         lay.setContentsMargins(22, 18, 22, 20)
         lay.setSpacing(12)
-        lay.addWidget(_label("Tick the tools to show on the DIM Hub toolbar and drag them into order.", "pageText"))
+        lay.addWidget(_label("Tick the tools to show on the DIM Tools toolbar. Buttons follow the tool number (00, 01, 02...). "
+                             "Tools with their own installer always keep their button.", "pageText"))
         self.list = QtWidgets.QListWidget()
         self.list.setObjectName("toolbarList")
-        self.list.setDragDropMode(QtWidgets.QAbstractItemView.InternalMove)
         self.list.setIconSize(QtCore.QSize(28, 28))
         hidden = set(hub.settings.get("Toolbar", "Hidden") or [])
         for v in hub.installed():
             item = QtWidgets.QListWidgetItem(QtGui.QIcon(tool_pixmap(v, t, 28)), "{}    v{}".format(v["name"], v["version"]))
             item.setData(Qt.UserRole, v["id"])
-            item.setFlags(item.flags() | Qt.ItemIsUserCheckable | Qt.ItemIsDragEnabled)
-            item.setCheckState(Qt.Unchecked if v["id"] in hidden else Qt.Checked)
+            if v.get("kind") == "installer":
+                item.setFlags(item.flags() & ~Qt.ItemIsUserCheckable & ~Qt.ItemIsEnabled)
+                item.setCheckState(Qt.Checked)
+            else:
+                item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+                item.setCheckState(Qt.Unchecked if v["id"] in hidden else Qt.Checked)
             self.list.addItem(item)
         lay.addWidget(self.list, 1)
 
@@ -467,6 +471,7 @@ class ToolbarDialog(FramedDialog):
         s.set("Toolbar", "Hidden", hidden, save=False)
         s.set("Toolbar", "ButtonSize", self.size.currentData(), save=False)
         self.hub.set_toolbar_order(order)
+        self.hub.sync_suite_toolbar()
         from .. import toolbar
         toolbar.refresh(self.hub)
         self.close()

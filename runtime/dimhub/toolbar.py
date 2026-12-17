@@ -1,13 +1,13 @@
 """Docked DIM Hub toolbar inside the 3ds Max main window.
 
-First button opens the Manager; then one button per visible installed tool,
-in the order chosen in the Manager / Toolbar Configurator.
+It holds the DIM Hub button only (opens the Manager, turns orange with the number
+of pending updates). Tool buttons live on the shared "DIM Tools" toolbar, in NN
+order, so a button never shows twice: see suitebar.py.
 """
 
 from . import host
 from .qt import QtCore, QtGui, QtWidgets, Qt
 from .ui import icons, theme as themes
-from .ui.cards import tool_pixmap
 
 OBJECT_NAME = "DIMHubToolbar"
 SIZES = {"large": 32, "medium": 24, "small": 16, "icon": 24}
@@ -30,7 +30,7 @@ QToolBar#{name} QToolButton#hubButtonAlert {{ border-color: {accent}; background
 
 
 def build(hub, parent=None, bar=None):
-    """Fill a toolbar with the hub button and tool buttons. With bar=None a new
+    """Fill a toolbar with the DIM Hub button. With bar=None a new
     QToolBar is created; otherwise the given one is emptied and refilled in place,
     so it stays exactly where it is docked. Returns the QToolBar."""
     s = hub.settings
@@ -38,7 +38,6 @@ def build(hub, parent=None, bar=None):
     size_key = s.get("Toolbar", "ButtonSize") or "medium"
     px = SIZES.get(size_key, 24)
     title_mode = s.get("Toolbar", "TitleMode")
-    sub_mode = s.get("Toolbar", "SubtitleMode")
 
     if bar is None:
         bar = QtWidgets.QToolBar("DIM Hub", parent)
@@ -73,22 +72,6 @@ def build(hub, parent=None, bar=None):
     from . import open_manager
     hub_btn.clicked.connect(lambda: open_manager())
     bar.addWidget(hub_btn)
-    bar.addSeparator()
-
-    hidden = set(s.get("Toolbar", "Hidden") or [])
-    for view in hub.installed():
-        if view["id"] in hidden:
-            continue
-        sub = {"version": "v" + view["version"], "author": view["author"]}.get(sub_mode, "")
-        label = view["name"] if not sub or style != Qt.ToolButtonTextBesideIcon else "{}\n{}".format(view["name"], sub)
-        btn = QtWidgets.QToolButton()
-        btn.setIcon(QtGui.QIcon(tool_pixmap(view, t, px)))
-        btn.setIconSize(QtCore.QSize(px, px))
-        btn.setText(label)
-        btn.setToolTip("{} v{}".format(view["name"], view["version"]))
-        btn.setToolButtonStyle(style)
-        btn.clicked.connect(lambda _=False, pid=view["id"]: hub.run(pid))
-        bar.addWidget(btn)
     return bar
 
 

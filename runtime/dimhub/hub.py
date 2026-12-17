@@ -11,7 +11,7 @@ import sys
 import threading
 import time
 
-from . import catalog, host, installer, log, paths
+from . import catalog, host, installer, log, paths, suitebar
 from .qt import QtCore, Signal
 from .settings import Settings
 from .version import RUNTIME_VERSION
@@ -108,7 +108,10 @@ class Hub(QtCore.QObject):
 
     # ------------------------------------------------------------ views
     def catalog_packages(self):
-        return {p["id"]: p for p in self.catalog.get("packages", []) if p.get("id")}
+        # Installer-kind tools are listed apart ("installer_packages") so DIM Hub 1.0.x,
+        # which cannot install them, never sees them.
+        pkgs = self.catalog.get("packages", []) + self.catalog.get("installer_packages", [])
+        return {p["id"]: p for p in pkgs if p.get("id")}
 
     def _view(self, pkg_id, remote, local):
         src = remote or local
@@ -123,6 +126,8 @@ class Hub(QtCore.QObject):
             "installed": local is not None,
             "installed_version": (local or {}).get("version"),
             "remote": remote,
+            "kind": (local or {}).get("kind") or (remote or {}).get("kind") or "python",
+            "order": (local or {}).get("order", (remote or {}).get("order")),
         }
         view["version"] = view["installed_version"] or view["latest"] or "0.0.0"
         view["has_update"] = bool(local and remote and catalog.is_newer(remote["version"], local["version"]))
@@ -168,10 +173,15 @@ class Hub(QtCore.QObject):
             items.append("runtime@" + rt["version"])
         return "|".join(sorted(items))
 
+    def _order_of(self, pkg_id):
+        order = (self.registry.get(pkg_id) or {}).get("order")
+        if order is None:
+            order = (self.catalog_packages().get(pkg_id) or {}).get("order")
+        return 99 if order is None else int(order)
+
     def toolbar_order(self):
-        order = [pid for pid in (self.settings.get("Toolbar", "Order") or []) if pid in self.registry]
-        rest = sorted((pid for pid in self.registry if pid not in order), key=lambda p: self.registry[p]["name"].lower())
-        return order + rest
+        """Installed ids in toolbar order: the tool number (NN), as on the DIM Tools toolbar."""
+        return sorted(self.registry, key=lambda p: (self._order_of(p), self.registry[p]["name"].lower()))
 
     def sort_by_toolbar(self, views):
         order = self.toolbar_order()
@@ -185,7 +195,34 @@ class Hub(QtCore.QObject):
         current = set(self.settings.get("Toolbar", "Hidden") or [])
         (current.add if hidden else current.discard)(pkg_id)
         self.settings.set("Toolbar", "Hidden", sorted(current))
+        if self.sync_suite_entry(pkg_id):
+            suitebar.refresh()
         self.changed.emit()
+
+    def sync_suite_entry(self, pkg_id):
+        """Write or remove the DIM Tools toolbar button of a single-file tool so it
+        matches the registry and the Hidden setting. Returns True if it changed.
+        Installer-kind tools manage their own button."""
+        entry = self.registry.get(pkg_id)
+        if not entry or entry.get("kind") == "installer" or self.is_hidden(pkg_id):
+            return suitebar.remove_entry(pkg_id)
+        from . import macros
+        suitebar.ensure_toolbar()
+        return suitebar.write_entry(pkg_id, macros.macro_name(pkg_id), entry["name"], entry["version"],
+                                    installer.icon_path(pkg_id, entry), self._order_of(pkg_id))
+
+    def sync_suite_toolbar(self):
+        """Bring every DIM Hub button on the DIM Tools toolbar in line (start-up,
+        first run after updating from DIM Hub 1.0.x). Rebuilds the bar if needed."""
+        changed = False
+        for pid in set(self.registry) | set(suitebar.hub_entry_ids()):
+            if pid not in self.registry:
+                changed = suitebar.remove_entry(pid) or changed
+            else:
+                changed = self.sync_suite_entry(pid) or changed
+        if changed:
+            suitebar.refresh()
+        return changed
 
     def is_hidden(self, pkg_id):
         return pkg_id in (self.settings.get("Toolbar", "Hidden") or [])
@@ -234,6 +271,11 @@ class Hub(QtCore.QObject):
         if not remote:
             self.notify.emit("error", "{} is not in the catalog.".format(pkg_id))
             return
+        need = remote.get("min_max_version")
+        year = host.max_year()
+        if need and year and year < int(need):
+            self.notify.emit("error", "{} needs 3ds Max {} or newer.".format(remote["name"], need))
+            return
         verb = "Updating" if pkg_id in self.registry else "Installing"
         self._set_busy(pkg_id, verb)
 
@@ -248,7 +290,10 @@ class Hub(QtCore.QObject):
             if error is None:
                 try:
                     self._reset_tool(pkg_id)
-                    installer.activate(pkg_id, staged)
+                    installer.activate(pkg_id, staged, remote)
+                    self.registry = installer.load_registry()
+                    if self.sync_suite_entry(pkg_id) or remote.get("kind") == "installer":
+                        suitebar.refresh()
                 except Exception as exc:  # noqa: BLE001
                     log.error("Activate failed")
                     error = exc
@@ -277,10 +322,25 @@ class Hub(QtCore.QObject):
 
     def uninstall(self, pkg_id):
         name = self.registry.get(pkg_id, {}).get("name", pkg_id)
-        installer.uninstall(pkg_id)
+        try:
+            result = installer.uninstall(pkg_id)
+        except Exception as exc:  # noqa: BLE001
+            log.error("Uninstall failed: " + pkg_id)
+            self.notify.emit("error", "Could not uninstall {}: {}".format(name, exc))
+            return False
+        self._tool_globals.pop(pkg_id, None)
         self.registry = installer.load_registry()
+        if result != installer.CANCELLED:
+            suitebar.refresh()
         self.changed.emit()
-        self.notify.emit("info", "{} removed.".format(name))
+        if result == installer.CANCELLED:
+            self.notify.emit("info", "Uninstall of {} was cancelled.".format(name))
+            return False
+        if result == installer.FILES_LEFT:
+            self.notify.emit("info", "{} removed from DIM Hub. It has no uninstaller, so its installed files stay.".format(name))
+        else:
+            self.notify.emit("info", "{} removed.".format(name))
+        return True
 
     def update_runtime(self, callback=None, _retried=False):
         info = self.runtime_update()
@@ -329,6 +389,17 @@ class Hub(QtCore.QObject):
         entry = self.registry.get(pkg_id)
         if not entry:
             self.notify.emit("error", "{} is not installed.".format(pkg_id))
+            return
+        if entry.get("kind") == "installer":
+            bar = entry.get("toolbar") or {}
+            if not bar.get("macro"):
+                self.notify.emit("info", "{} runs from its own button or menu in 3ds Max.".format(entry["name"]))
+                return
+            error = host.run_macro(bar.get("category", "DIM Tools"), bar["macro"])
+            if error:
+                self.notify.emit("error", "{} failed to start: {}".format(entry["name"], error))
+            elif not host.IN_MAX:
+                self.notify.emit("info", "Preview mode: {} would start in 3ds Max.".format(entry["name"]))
             return
         path = os.path.join(paths.package_dir(pkg_id), entry["entry"])
         if not host.IN_MAX:

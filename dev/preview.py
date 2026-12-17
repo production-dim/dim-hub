@@ -22,7 +22,7 @@ os.environ["DIMHUB_DEV_ROOT"] = str(DEV_ROOT)
 sys.path.insert(0, str(PROJECT / "runtime"))
 
 import dimhub  # noqa: E402
-from dimhub import hub as hubmod, installer, toolbar  # noqa: E402
+from dimhub import hub as hubmod, installer, suitebar, toolbar  # noqa: E402
 from dimhub.qt import QtCore, QtWidgets, Qt  # noqa: E402
 
 app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -34,8 +34,31 @@ errors = []
 hub.notify.connect(lambda level, msg: errors.append(msg) if level == "error" else None)
 hub.refresh()
 assert hub.online, "local catalog did not load"
-for pid in ("viewport_capture", "viewport_recorder", "geometry_renamer", "scn_layer_organizer", "vt_dim_exporter", "mapping_tool"):
+for pid in ("viewport_capture", "viewport_recorder", "geometry_renamer", "scn_layer_organizer", "vt_dim_exporter", "mapping_tool",
+            "dim_auto_collect"):
     hub.install(pid)
+assert not errors, errors
+
+# Installer kind (outside Max its Instalar.ms is not run; the package and registry are checked).
+ac = hub.registry["dim_auto_collect"]
+assert ac["kind"] == "installer" and ac["order"] == 0 and ac["install_dir"] == "DIM_Auto_Collect", ac
+assert (DEV_ROOT / "packages" / "dim_auto_collect" / "Fuentes" / "Instalar.ms").is_file()
+assert not (DEV_ROOT / "_usermacros" / "DIMHub_dim_auto_collect.mcr").exists(), "installer tools bring their own macro"
+
+# Single-file tools get one button each on the shared DIM Tools toolbar, in NN order.
+assert (DEV_ROOT / "_userScripts" / "DIM_Tools" / "_Toolbar" / "DIM_Tools_Toolbar.py").is_file()
+assert (DEV_ROOT / "_startup" / "DIM_Tools_Toolbar_Startup.ms").is_file()
+bar_ids = [e["hub_id"] for e in suitebar.entries()]
+assert bar_ids == ["vt_dim_exporter", "geometry_renamer", "scn_layer_organizer", "mapping_tool", "viewport_capture", "viewport_recorder"], bar_ids
+assert hub.toolbar_order()[0] == "dim_auto_collect" and hub.toolbar_order()[-1] == "viewport_recorder", hub.toolbar_order()
+hub.install("mapping_tool")   # reinstall: still one entry
+assert [e["hub_id"] for e in suitebar.entries()].count("mapping_tool") == 1
+
+# Uninstall + reinstall of the installer tool.
+hub.uninstall("dim_auto_collect")
+assert "dim_auto_collect" not in hub.registry and not (DEV_ROOT / "packages" / "dim_auto_collect").exists()
+hub.install("dim_auto_collect")
+assert hub.registry["dim_auto_collect"]["kind"] == "installer"
 assert not errors, errors
 
 # Fake an older installed version so the Updates tab has something to show.
@@ -43,6 +66,10 @@ reg = installer.load_registry()
 reg["mapping_tool"]["version"] = "0.9.0"
 installer.save_registry(reg)
 hub.registry = installer.load_registry()
+hub.set_hidden("scn_layer_organizer", True)
+assert "scn_layer_organizer" not in [e["hub_id"] for e in suitebar.entries()], "hidden tools leave the DIM Tools toolbar"
+hub.set_hidden("scn_layer_organizer", False)
+assert "scn_layer_organizer" in [e["hub_id"] for e in suitebar.entries()]
 hub.set_hidden("scn_layer_organizer", True)
 
 # Macro + run smoke checks (preview mode only logs the run).
@@ -68,7 +95,7 @@ from dimhub.ui.dialogs import DetailsDialog, SettingsDialog, ToolbarDialog, PAGE
 print("Rendering to " + str(OUT))
 from dimhub.ui import theme as _theme  # noqa: E402
 from dimhub.ui.notice import UpdateNotice  # noqa: E402
-assert len(hub.new_tools()) == 4, [v["id"] for v in hub.new_tools()]
+assert len(hub.new_tools()) == len(hub.catalog_packages()) - len(hub.registry), [v["id"] for v in hub.new_tools()]
 notice = UpdateNotice(_theme.get("dim-orange"), hub.updates(), hub.new_tools(), None)
 snap(notice, "00_update_notification")
 snap(toolbar.build(hub), "00_toolbar_with_pending")
@@ -111,4 +138,7 @@ snap(mgr, "10_installed_light_theme", (1120, 810))
 
 print("Installed:", json.dumps({k: v["version"] for k, v in hub.registry.items()}))
 print("Updates:", [v["id"] for v in hub.updates()])
+# Removing a tool removes its button; uninstalling DIM Hub's buttons leaves other tools' entries alone.
+hub.uninstall("viewport_recorder")
+assert "viewport_recorder" not in [e["hub_id"] for e in suitebar.entries()]
 print("OK")

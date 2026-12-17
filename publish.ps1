@@ -12,6 +12,8 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $buildArgs = @("-I", "$root\packaging\build.py")
 if ($Notes) { $buildArgs += @("--notes", $Notes) }
+# A dry run builds everything but leaves tools.json, published.json and version.py untouched.
+if ($DryRun) { $buildArgs += "--dry-run" }
 python @buildArgs
 if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 

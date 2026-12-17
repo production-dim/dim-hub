@@ -51,13 +51,19 @@ def gh(*args, check=True):
 
 def main():
     dry = "--dry-run" in sys.argv
+    if not (DIST / "catalog.json").is_file():
+        raise SystemExit("Run packaging/build.py first.")
+    # Upload exactly what catalog.json lists (draft tools are built into dist/ for local
+    # testing but are not in catalog.json, so they are never uploaded).
+    cat = json.loads((DIST / "catalog.json").read_text(encoding="utf-8"))
+    pkgs = cat.get("packages", []) + cat.get("installer_packages", [])
     files = [DIST / "catalog.json", DIST / "DIM_Hub_Installer.mzp", DIST / "DIM_Hub_Setup.exe"]
     files += sorted(DIST.glob("dimhub-runtime-*.zip"))
-    files += sorted((DIST / "packages").glob("*.zip"))
-    files += sorted((DIST / "icons").glob("*.png"))
+    files += sorted(DIST / "packages" / p["url"].rsplit("/", 1)[-1] for p in pkgs)
+    files += sorted(DIST / "icons" / p["icon_url"].rsplit("/", 1)[-1] for p in pkgs if p.get("icon_url"))
     missing = [f for f in files if not f.is_file()]
-    if missing or not (DIST / "catalog.json").is_file():
-        raise SystemExit("Run packaging/build.py first.")
+    if missing:
+        raise SystemExit("Missing in dist/ (run packaging/build.py first): " + ", ".join(f.name for f in missing))
     wanted = {f.name for f in files}
 
     exists = gh("release", "view", CATALOG_TAG, "--repo", GITHUB_REPO, "--json", "assets", check=False)
@@ -66,6 +72,11 @@ def main():
 
     print("Repo {}  release '{}'".format(GITHUB_REPO, CATALOG_TAG))
     print("  upload {} files, delete {} stale: {}".format(len(files), len(stale), ", ".join(stale) or "-"))
+    for p in sorted(pkgs, key=lambda x: (x.get("order") is None, x.get("order") or 0, x["id"])):
+        print("    {:>2}  {:<32} {:<9} {}".format("--" if p.get("order") is None else "{:02d}".format(p["order"]), p["id"], p.get("kind", "python"), p["version"]))
+    drafts = sorted(set(f.name for f in (DIST / "packages").glob("*.zip")) - set(f.name for f in files))
+    if drafts:
+        print("  not uploaded (draft, local test only): " + ", ".join(drafts))
     if dry:
         return
     if exists.returncode != 0:

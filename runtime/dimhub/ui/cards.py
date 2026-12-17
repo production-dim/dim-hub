@@ -12,6 +12,8 @@ MIME = "application/x-dimhub-package"
 
 def initials(name):
     words = [w for w in name.replace("_", " ").split() if w]
+    if len(words) > 1 and words[0].upper() == "DIM":  # "DIM Connect Multi" -> "CM", not "DC"
+        words = words[1:]
     if not words:
         return "?"
     if len(words) == 1:
@@ -182,7 +184,9 @@ class PackageCard(QtWidgets.QFrame):
             for lang in sorted(v.get("manuals", {})):
                 self._act(m, "Open manual ({})".format(lang.upper()), "book", "manual:" + lang)
             self._act(m, "Open folder", "folder", "folder")
-            if hidden:
+            if v.get("kind") == "installer":
+                pass  # the tool owns its button on the DIM Tools toolbar
+            elif hidden:
                 self._act(m, "Show on toolbar", "eye", "show")
             else:
                 self._act(m, "Hide from toolbar", "eye-off", "hide")

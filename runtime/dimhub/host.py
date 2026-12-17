@@ -41,7 +41,7 @@ def max_dir(name):
 
 def warm_dirs():
     if IN_MAX:
-        for name in ("userScripts", "userMacros", "userIcons"):
+        for name in ("userScripts", "userMacros", "userIcons", "userStartupScripts"):
             max_dir(name)
 
 
@@ -71,6 +71,40 @@ def file_in(path):
     """Evaluate a MAXScript file (used to register generated macroScripts)."""
     if IN_MAX and os.path.isfile(path):
         rt.fileIn(path)
+
+
+def max_year():
+    """3ds Max release year (2025...), or None outside Max."""
+    if not IN_MAX:
+        return None
+    try:
+        return 1998 + int(rt.maxVersion()[0]) // 1000
+    except Exception:
+        return None
+
+
+def run_script(path):
+    """fileIn a MAXScript file (a tool's Instalar.ms / Desinstalar.ms). Returns "" on
+    success or the MAXScript error text. Main thread only. Outside Max: nothing runs."""
+    if not IN_MAX:
+        return ""
+    if not os.path.isfile(path):
+        return "File not found: " + path
+    if '"' in path:
+        return "Unsupported path: " + path
+    result = rt.execute('try (fileIn @"{}"; "") catch (getCurrentException())'.format(path))
+    return "" if result is None else str(result)
+
+
+def run_macro(category, name):
+    """Run a macroScript (a tool's own action). Returns "" or the error text."""
+    if not IN_MAX:
+        return ""
+    try:
+        rt.macros.run(category, name)
+        return ""
+    except Exception as exc:  # noqa: BLE001
+        return str(exc)
 
 
 def restart_command(exe, pid, scene=""):

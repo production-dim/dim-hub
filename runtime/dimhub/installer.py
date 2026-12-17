@@ -3,6 +3,12 @@
 Split in two halves on purpose:
   * fetch_package()  - download, verify, extract. Pure Python, safe in a worker thread.
   * activate()       - registry + macroScript. Touches 3ds Max, main thread only.
+
+Package kinds (manifest "kind", default "python"):
+  python     one .py run by DIM Hub through a "DIM Hub" macroScript.
+  installer  the tool's whole Fuentes/ folder. activate() runs its Instalar.ms inside
+             3ds Max (the same installer as the tool's drag-and-drop .mzp), uninstall()
+             runs its Desinstalar.ms. The tool owns its own macro, files and button.
 """
 
 import datetime
@@ -11,7 +17,7 @@ import os
 import shutil
 import zipfile
 
-from . import catalog, log, macros, paths
+from . import catalog, host, log, macros, paths, suitebar
 
 
 # ---------------------------------------------------------------- registry
@@ -66,14 +72,17 @@ def fetch_package(pkg, progress=None):
     manifest = read_manifest(staged)
     if manifest.get("id") != pkg_id:
         raise ValueError("Package id mismatch: {} != {}".format(manifest.get("id"), pkg_id))
-    if not os.path.isfile(os.path.join(staged, manifest["entry"])):
-        raise ValueError("Entry file missing: " + manifest["entry"])
+    main = manifest.get("installer") if manifest.get("kind") == "installer" else manifest.get("entry")
+    if not main or not os.path.isfile(os.path.join(staged, main)):
+        raise ValueError("Package file missing: {}".format(main))
     os.remove(zip_path)
     return staged
 
 
-def activate(pkg_id, staged):
-    """Main thread. Swap the staged folder in, register, write the macro."""
+def activate(pkg_id, staged, remote=None):
+    """Main thread. Swap the staged folder in, register, then either write the DIM Hub
+    macro (python kind) or run the tool's own installer (installer kind)."""
+    was_installed = pkg_id in load_registry()
     final = paths.package_dir(pkg_id)
     old = final + ".old"
     shutil.rmtree(old, ignore_errors=True)
@@ -83,32 +92,77 @@ def activate(pkg_id, staged):
     shutil.rmtree(old, ignore_errors=True)
 
     manifest = read_manifest(final)
+    kind = manifest.get("kind", "python")
+    order = manifest.get("order", (remote or {}).get("order"))
+    if kind == "installer":
+        script = os.path.join(final, manifest["installer"])
+        log.info("Running installer " + script)
+        error = host.run_script(script)
+        if error:
+            if not was_installed:
+                shutil.rmtree(final, ignore_errors=True)
+            raise RuntimeError("its installer stopped: " + error.strip())
+        # A tool that used to be single-file: its DIM Hub macro and button are replaced.
+        macros.remove_package_macro(pkg_id)
+        suitebar.remove_entry(pkg_id)
+
     reg = load_registry()
     reg[pkg_id] = {
+        "kind": kind,
         "name": manifest["name"],
         "version": manifest["version"],
         "author": manifest.get("author", ""),
         "category": manifest.get("category", ""),
         "description": manifest.get("description", ""),
-        "entry": manifest["entry"],
+        "entry": manifest.get("entry", ""),
+        "installer": manifest.get("installer", ""),
+        "uninstaller": manifest.get("uninstaller", ""),
+        "install_dir": manifest.get("install_dir", ""),
+        "toolbar": manifest.get("toolbar"),
+        "order": order,
         "icon": manifest.get("icon", ""),
         "manuals": manifest.get("manuals", {}),
         "changelog": manifest.get("changelog", []),
         "installed_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     save_registry(reg)
-    macros.write_package_macro(pkg_id, manifest["name"], manifest["version"], icon_path(pkg_id, reg[pkg_id]))
-    log.info("Installed {} {}".format(pkg_id, manifest["version"]))
+    if kind != "installer":
+        macros.write_package_macro(pkg_id, manifest["name"], manifest["version"], icon_path(pkg_id, reg[pkg_id]))
+    log.info("Installed {} {} ({})".format(pkg_id, manifest["version"], kind))
     return reg[pkg_id]
 
 
+REMOVED, CANCELLED, FILES_LEFT = "removed", "cancelled", "files_left"
+
+
 def uninstall(pkg_id):
+    """Returns REMOVED, CANCELLED (the tool's uninstaller was answered No) or
+    FILES_LEFT (installer tool without an uninstaller: only DIM Hub's copy is gone)."""
+    entry = load_registry().get(pkg_id) or {}
+    result = REMOVED
+    if entry.get("kind") == "installer":
+        rel = entry.get("uninstaller")
+        script = os.path.join(paths.package_dir(pkg_id), rel) if rel else ""
+        if script and os.path.isfile(script):
+            log.info("Running uninstaller " + script)
+            error = host.run_script(script)
+            if error:
+                raise RuntimeError("its uninstaller stopped: " + error.strip())
+            folder = entry.get("install_dir")
+            if host.IN_MAX and folder and os.path.isdir(os.path.join(suitebar.suite_dir(), folder)):
+                log.info("Uninstall of {} cancelled in its uninstaller".format(pkg_id))
+                return CANCELLED
+        else:
+            log.warn("{} has no uninstaller; its installed files stay".format(pkg_id))
+            result = FILES_LEFT
     macros.remove_package_macro(pkg_id)
+    suitebar.remove_entry(pkg_id)
     shutil.rmtree(paths.package_dir(pkg_id), ignore_errors=True)
     reg = load_registry()
     reg.pop(pkg_id, None)
     save_registry(reg)
     log.info("Removed " + pkg_id)
+    return result
 
 
 def icon_path(pkg_id, entry):

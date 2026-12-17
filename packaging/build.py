@@ -2,16 +2,33 @@
 
     python packaging/build.py
 
+Options
+  --notes "text"   changelog line for tools whose files changed
+  --no-exe         skip DIM_Hub_Setup.exe
+  --dry-run        build everything but do not write tools.json, published.json or version.py
+
 Outputs
-  dist/packages/<id>-<version>.zip   one per tool (manifest.json, entry .py, icon.png, manuals)
+  dist/packages/<id>-<version>.zip   one per tool (manifest.json, entry .py or Fuentes/, icon.png, docs)
   dist/icons/icon-<id>.png           catalog icons shown in Discover before install
   dist/dimhub-runtime-<ver>.zip      runtime self-update payload
   dist/DIM_Hub_Installer.mzp         drag-and-drop installer for 3ds Max
   dist/catalog.json                  GitHub release URLs (what gets published)
   dist/catalog.local.json            file:/// URLs to dist/ (test before publishing)
 
-Tool sources are read from the dim_tools project (SourceCode/<Tool>.py, manuals,
-Z_SCRIPTS_ICONS) with the installed usermacros copy as fallback.
+Tool sources are read from the dim_tools project. Two package kinds:
+  python     <folder>/SourceCode/<entry>.py, run by DIM Hub (manifest schema 1)
+  installer  <folder>/Fuentes/mzp.run + Instalar.ms (+ Desinstalar.ms); the whole Fuentes/
+             folder is shipped and DIM Hub runs Instalar.ms inside 3ds Max (manifest schema 2)
+Icon: <folder>/Logo.png, else Z_SCRIPTS_ICONS/<name>_BaseIcon.png. Docs: *_Manual_EN/ES.pdf,
+LEEME.txt, "Guia interactiva.html". A single-file tool with no dim_tools folder falls back to
+the installed usermacros copy.
+
+tools.json fields per tool: id, name, source (dim_tools folder), version, category,
+description, changelog, and optional order (NN, toolbar order), entry (python kind, when
+SourceCode holds several .py), min_max_version, draft (true = built for local testing
+only: left out of catalog.json and never uploaded).
+If a tool's source folder is missing but exactly one folder starts with its NN ("07_..."),
+the build uses that folder and updates source (so renaming 01-09 needs no manual edit).
 """
 
 import datetime
@@ -56,16 +73,110 @@ def first_existing(*candidates):
     return None
 
 
-def find_sources(src):
-    py = first_existing(DIM_TOOLS / src / "SourceCode" / (src + ".py"), USERMACROS / (src + ".py"))
-    manuals = {}
+IGNORED_FOLDERS = {"Z_SCRIPTS_ICONS"}
+NN_FOLDER = re.compile(r"^(\d{2})_(.+)$")
+
+
+def tool_folder(src):
+    folder = DIM_TOOLS / src
+    return folder if folder.is_dir() else None
+
+
+def tool_kind(folder):
+    if folder is not None and (folder / "Fuentes" / "mzp.run").is_file():
+        return "installer"
+    return "python"
+
+
+def find_entry(src, folder, entry=None):
+    """The single-file tool's .py: tools.json 'entry', else SourceCode/<src>.py, else the
+    only .py in SourceCode/, else the usermacros copy (tools that only live there)."""
+    if folder is not None:
+        code = folder / "SourceCode"
+        if entry:
+            return first_existing(code / entry)
+        if (code / (src + ".py")).is_file():
+            return code / (src + ".py")
+        found = sorted(code.glob("*.py")) if code.is_dir() else []
+        if len(found) == 1:
+            return found[0]
+        if len(found) > 1:
+            raise SystemExit("{}: several .py files in SourceCode; set 'entry' in tools.json".format(src))
+    return first_existing(USERMACROS / ((entry or src + ".py")))
+
+
+def find_docs(src, folder, stems):
+    """Manuals: {'en': pdf, 'es': pdf, 'readme': LEEME.txt, 'guide': html}."""
+    docs = {}
     for lang in ("EN", "ES"):
-        name = "{}_Manual_{}.pdf".format(src, lang)
-        m = first_existing(DIM_TOOLS / src / name, USERMACROS / name)
+        cands = []
+        for stem in stems:
+            name = "{}_Manual_{}.pdf".format(stem, lang)
+            cands += [folder / name if folder else None, USERMACROS / name]
+        if folder is not None:
+            cands += sorted(folder.glob("*_Manual_{}.pdf".format(lang)))
+        m = first_existing(*cands)
         if m:
-            manuals[lang.lower()] = m
-    icon = first_existing(DIM_TOOLS / "Z_SCRIPTS_ICONS" / (src + "_BaseIcon.png"), USERICONS / (src + "_32a.bmp"))
-    return py, manuals, icon
+            docs[lang.lower()] = m
+    if folder is not None:
+        for key, name in (("readme", "LEEME.txt"), ("guide", "Guia interactiva.html")):
+            if (folder / name).is_file():
+                docs[key] = folder / name
+    return docs
+
+
+def find_icon(folder, stems):
+    cands = [folder / "Logo.png" if folder else None]
+    cands += [DIM_TOOLS / "Z_SCRIPTS_ICONS" / (stem + "_BaseIcon.png") for stem in stems]
+    cands += [USERICONS / (stem + "_32a.bmp") for stem in stems]
+    return first_existing(*cands)
+
+
+def fuentes_files(folder):
+    root = folder / "Fuentes"
+    return sorted(f for f in root.rglob("*") if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc")
+
+
+def find_sources(tool):
+    """Everything a tool is built from. Returns a dict, or None when nothing is found."""
+    src = tool["source"]
+    folder = tool_folder(src)
+    kind = tool_kind(folder)
+    if kind == "installer":
+        stems = [src]
+        files = fuentes_files(folder)
+        main = folder / "Fuentes" / "Instalar.ms"
+        if not main.is_file():
+            raise SystemExit("{}: Fuentes/Instalar.ms is missing".format(src))
+    else:
+        py = find_entry(src, folder, tool.get("entry"))
+        if not py:
+            return None
+        stems = [src, py.stem]
+        files = [py]
+    docs = find_docs(src, folder, stems)
+    icon = find_icon(folder, stems)
+    return {"kind": kind, "folder": folder, "files": files, "docs": docs, "icon": icon}
+
+
+def installer_info(folder):
+    """What a Fuentes/ installer will put on the toolbar, and its install folder name."""
+    fu = folder / "Fuentes"
+    info = {"toolbar": None, "install_dir": ""}
+    tb = fu / "toolbar_entry.json"
+    if tb.is_file():
+        data = json.loads(tb.read_text(encoding="utf-8-sig"))
+        info["toolbar"] = {k: data[k] for k in ("macro", "category", "label", "order", "always_on") if k in data}
+    text = (fu / "Instalar.ms").read_text(encoding="utf-8-sig", errors="replace")
+    m = re.search(r'local\s+TOOL_ID\s*=\s*"([^"]+)"', text)
+    if m:
+        info["install_dir"] = m.group(1)
+    return info
+
+
+def folder_order(name):
+    m = NN_FOLDER.match(name)
+    return int(m.group(1)) if m else None
 
 
 def make_icon(src_icon, dest, size=128):
@@ -88,60 +199,99 @@ def check_ascii(py_path):
 
 def build_tool(tool, author, workdir):
     tid, src = tool["id"], tool["source"]
-    py, manuals, icon = find_sources(src)
-    if not py:
+    found = find_sources(tool)
+    if not found:
         raise SystemExit("No source found for {} ({})".format(tid, src))
+    kind, folder = found["kind"], found["folder"]
 
     stage = workdir / tid
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
-    entry = src + ".py"
-    shutil.copyfile(py, stage / entry)
-    manifest_manuals = {}
-    for lang, path in manuals.items():
+    manifest_docs = {}
+    for key, path in found["docs"].items():
         shutil.copyfile(path, stage / path.name)
-        manifest_manuals[lang] = path.name
-    has_icon = make_icon(icon, stage / "icon.png")
+        manifest_docs[key] = path.name
+    has_icon = make_icon(found["icon"], stage / "icon.png")
+    order = tool.get("order", folder_order(folder.name) if folder else None)
 
-    manifest = {
-        "schema": 1,
-        "id": tid,
-        "name": tool["name"],
-        "version": tool["version"],
-        "author": tool.get("author", author),
-        "category": tool["category"],
-        "description": tool["description"],
-        "entry": entry,
-        "icon": "icon.png" if has_icon else "",
-        "manuals": manifest_manuals,
-        "changelog": tool.get("changelog", []),
-        "min_max_version": 2022,
-    }
+    if kind == "installer":
+        for f in found["files"]:
+            dest = stage / f.relative_to(folder)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, dest)
+        info = installer_info(folder)
+        manifest = {
+            "schema": 2,
+            "kind": "installer",
+            "id": tid,
+            "name": tool["name"],
+            "version": tool["version"],
+            "author": tool.get("author", author),
+            "category": tool["category"],
+            "description": tool["description"],
+            "installer": "Fuentes/Instalar.ms",
+            "uninstaller": "Fuentes/Desinstalar.ms" if (folder / "Fuentes" / "Desinstalar.ms").is_file() else "",
+            "install_dir": info["install_dir"],
+            "toolbar": info["toolbar"],
+            "order": order,
+            "icon": "icon.png" if has_icon else "",
+            "manuals": manifest_docs,
+            "changelog": tool.get("changelog", []),
+            "min_max_version": tool.get("min_max_version", 2025),
+        }
+    else:
+        # Exactly the schema-1 manifest of runtime 1.0.x, so unchanged tools keep the
+        # same zip bytes (and sha256). 'kind' and 'order' travel in the catalog instead.
+        py = found["files"][0]
+        shutil.copyfile(py, stage / py.name)
+        manifest = {
+            "schema": 1,
+            "id": tid,
+            "name": tool["name"],
+            "version": tool["version"],
+            "author": tool.get("author", author),
+            "category": tool["category"],
+            "description": tool["description"],
+            "entry": py.name,
+            "icon": "icon.png" if has_icon else "",
+            "manuals": manifest_docs,
+            "changelog": tool.get("changelog", []),
+            "min_max_version": tool.get("min_max_version", 2022),
+        }
     (stage / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     zip_name = "{}-{}.zip".format(tid, tool["version"])
     zip_path = DIST / "packages" / zip_name
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for f in sorted(stage.iterdir()):
-            zip_add(zf, f, f.name)
+        for f in sorted(p for p in stage.rglob("*") if p.is_file()):
+            zip_add(zf, f, f.relative_to(stage).as_posix())
 
     icon_name = None
     if has_icon:
         icon_name = "icon-{}.png".format(tid)
         shutil.copyfile(stage / "icon.png", DIST / "icons" / icon_name)
 
-    print("  {:<24} {:<8} {:>8} KB  src={}  manuals={}  icon={}".format(
-        tid, tool["version"], zip_path.stat().st_size // 1024,
-        "dim_tools" if "SourceCode" in str(py) else "usermacros",
-        ",".join(sorted(manifest_manuals)) or "-", "yes" if has_icon else "monogram"))
-    non_ascii = check_ascii(stage / entry)
-    if non_ascii:
-        print("    note: {} non-ASCII character(s) in source (fine: DIM Hub reads it as UTF-8)".format(len(non_ascii)))
+    where = "Fuentes ({} files)".format(len(found["files"])) if kind == "installer" else (
+        "dim_tools" if "SourceCode" in str(found["files"][0]) else "usermacros")
+    print("  {:>2} {:<32} {:<9} {:<8} {:>6} KB  {}{}  src={}  docs={}  icon={}".format(
+        "--" if order is None else "{:02d}".format(order), tid, kind, tool["version"], zip_path.stat().st_size // 1024,
+        "DRAFT " if tool.get("draft") else "", src, where,
+        ",".join(sorted(manifest_docs)) or "-", "yes" if has_icon else "monogram"))
+    if kind == "installer":
+        if not manifest["uninstaller"]:
+            print("     note: no Fuentes/Desinstalar.ms, so DIM Hub cannot remove its files")
+        if not manifest["toolbar"]:
+            print("     note: no Fuentes/toolbar_entry.json, so its button is not on the DIM Tools toolbar")
+    else:
+        non_ascii = check_ascii(stage / manifest["entry"])
+        if non_ascii:
+            print("     note: {} non-ASCII character(s) in source (fine: DIM Hub reads it as UTF-8)".format(len(non_ascii)))
 
-    entry_meta = {k: manifest[k] for k in ("id", "name", "version", "author", "category", "description", "changelog")}
-    entry_meta.update({"asset": zip_name, "icon_asset": icon_name, "sha256": sha256(zip_path), "size": zip_path.stat().st_size})
+    entry_meta = {k: manifest[k] for k in ("id", "name", "version", "author", "category", "description", "changelog", "min_max_version")}
+    entry_meta.update({"kind": kind, "order": order})
+    entry_meta.update({"asset": zip_name, "icon_asset": icon_name, "sha256": sha256(zip_path), "size": zip_path.stat().st_size,
+                       "draft": bool(tool.get("draft"))})
     return entry_meta
-
 
 
 FIXED_ZIP_TIME = (2020, 1, 1, 0, 0, 0)
@@ -208,21 +358,27 @@ def build_exe():
 
 
 def write_catalogs(packages, runtime):
+    """catalog.json (GitHub URLs, drafts left out) and catalog.local.json (file:/// URLs to
+    dist/, drafts included). Installer-kind tools go in 'installer_packages', which runtimes
+    before 1.1 do not read: they never offer a tool they cannot install."""
     now = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
     for name, base in (("catalog.json", RELEASE_BASE), ("catalog.local.json", DIST.as_uri() + "/")):
-        sub = (lambda folder: folder + "/") if name == "catalog.local.json" else (lambda folder: "")
-        pk = []
+        local = name == "catalog.local.json"
+        sub = (lambda folder: folder + "/") if local else (lambda folder: "")
+        lists = {"packages": [], "installer_packages": []}
         for p in packages:
-            item = {k: v for k, v in p.items() if k not in ("asset", "icon_asset")}
+            if p["draft"] and not local:
+                continue
+            item = {k: v for k, v in p.items() if k not in ("asset", "icon_asset", "draft")}
             item["url"] = base + sub("packages") + p["asset"]
             item["icon_url"] = (base + sub("icons") + p["icon_asset"]) if p["icon_asset"] else None
-            pk.append(item)
+            lists["installer_packages" if p["kind"] == "installer" else "packages"].append(item)
         cat = {
             "schema": 1,
             "updated": now,
             "runtime": {"version": runtime["version"], "url": base + runtime["asset"], "sha256": runtime["sha256"]},
-            "packages": pk,
         }
+        cat.update(lists)
         (DIST / name).write_text(json.dumps(cat, indent=2), encoding="utf-8")
 
 
@@ -240,8 +396,18 @@ def fingerprint(paths_):
 
 
 def tool_fingerprint(tool):
-    py, manuals, icon = find_sources(tool["source"])
-    return fingerprint([py, icon] + list(manuals.values())) if py else None
+    found = find_sources(tool)
+    if not found:
+        return None
+    if found["kind"] == "python":   # same recipe as before: published fingerprints stay valid
+        return fingerprint([found["files"][0], found["icon"]] + list(found["docs"].values()))
+    h = hashlib.sha256()
+    root = found["folder"]
+    for p in sorted(found["files"] + [found["icon"]] + list(found["docs"].values()), key=lambda x: str(x) if x else ""):
+        if p:
+            h.update(p.relative_to(root).as_posix().encode() if root in p.parents else p.name.encode())
+            h.update(p.read_bytes())
+    return h.hexdigest()
 
 
 def runtime_fingerprint():
@@ -262,12 +428,24 @@ def camel_to_snake(name):
 
 
 def describe_new_tool(folder):
-    """Name + one-line description from the tool's docstring."""
-    src = (folder / "SourceCode" / (folder.name + ".py")).read_text(encoding="utf-8", errors="replace")
-    m = re.search(r'"""(.*?)"""', src, re.S)
-    lines = [l.strip() for l in (m.group(1) if m else "").splitlines()]
+    """Name + one-line description for a folder not yet in tools.json."""
+    m = NN_FOLDER.match(folder.name)
+    if (folder / "Fuentes" / "mzp.run").is_file():
+        info = installer_info(folder)
+        name = (info["toolbar"] or {}).get("label") or (m.group(2) if m else folder.name).replace("_", " ")
+        desc = ""
+        readme = folder / "LEEME.txt"
+        if readme.is_file():
+            lines = [l.strip() for l in readme.read_text(encoding="utf-8-sig", errors="replace").splitlines()]
+            body = [l for l in lines[1:] if l and not l.isupper() and len(l) > 20]
+            desc = body[0] if body else ""
+        return name, desc[:160]
+    py = find_entry(folder.name, folder)
+    src = py.read_text(encoding="utf-8", errors="replace") if py else ""
+    doc = re.search(r'"""(.*?)"""', src, re.S)
+    lines = [l.strip() for l in (doc.group(1) if doc else "").splitlines()]
     lines = [l for l in lines if l and not set(l) <= set("-=")]
-    name = re.split(r"\s+[\-|(]", lines[0])[0].strip() if lines else folder.name.replace("_", " ")
+    name = re.split(r"\s+[\-|(]", lines[0])[0].strip() if lines else (m.group(2) if m else folder.name).replace("_", " ")
     desc = ""
     for l in lines[1:]:
         if l.lower().startswith(("dim tools suite", "run:", "(formerly")):
@@ -277,24 +455,58 @@ def describe_new_tool(folder):
     return name or folder.name, desc[:160]
 
 
-def detect_changes(cfg, notes):
-    """Auto-bump tools whose files changed, add new dim_tools folders, bump the runtime."""
+def is_tool_folder(folder):
+    if not folder.is_dir() or folder.name in IGNORED_FOLDERS or folder.name.startswith(("_", ".")):
+        return False
+    if (folder / "Fuentes" / "mzp.run").is_file():
+        return True
+    code = folder / "SourceCode"
+    return code.is_dir() and any(code.glob("*.py"))
+
+
+def new_tool_id(folder_name):
+    m = NN_FOLDER.match(folder_name)
+    return camel_to_snake(m.group(2) if m else folder_name)
+
+
+def follow_renames(cfg):
+    """A tool whose source folder is gone but whose NN matches exactly one folder
+    ("07_DIM_Mapping_Tool") is pointed at that folder. Returns True if tools.json changed."""
+    changed = False
+    folders = [f for f in DIM_TOOLS.iterdir() if is_tool_folder(f)]
+    for tool in cfg["tools"]:
+        if tool_folder(tool["source"]) is not None or tool.get("order") is None:
+            continue
+        hits = [f for f in folders if folder_order(f.name) == tool["order"]]
+        if len(hits) == 1:
+            print("  > {}: source {} -> {}".format(tool["id"], tool["source"], hits[0].name))
+            tool["source"] = hits[0].name
+            changed = True
+    return changed
+
+
+def detect_changes(cfg, notes, dry_run=False):
+    """Auto-bump tools whose files changed, add new dim_tools folders, bump the runtime.
+    dry_run: same decisions, but nothing is written to disk."""
     state = json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.is_file() else {}
     today = datetime.date.today().isoformat()
-    changed_cfg = False
+    changed_cfg = follow_renames(cfg)
 
-    # New tools: any dim_tools/<X>/SourceCode/<X>.py not listed yet.
+    # New tools: a dim_tools folder with SourceCode/*.py or Fuentes/mzp.run not listed yet.
     listed = {t["source"] for t in cfg["tools"]} | set(cfg.get("local_only", []))
-    for folder in sorted(p for p in DIM_TOOLS.iterdir() if p.is_dir()):
-        if folder.name in listed or not (folder / "SourceCode" / (folder.name + ".py")).is_file():
+    for folder in sorted(p for p in DIM_TOOLS.iterdir() if is_tool_folder(p)):
+        if folder.name in listed:
             continue
         name, desc = describe_new_tool(folder)
-        tid = camel_to_snake(folder.name)
-        cfg["tools"].append({
+        tid = new_tool_id(folder.name)
+        tool = {
             "id": tid, "name": name, "source": folder.name, "version": "1.0.0", "category": "Other",
             "description": desc or "New DIM tool.",
             "changelog": [{"version": "1.0.0", "date": today, "notes": [notes or "First release on DIM Hub."]}],
-        })
+        }
+        if folder_order(folder.name) is not None:
+            tool["order"] = folder_order(folder.name)
+        cfg["tools"].append(tool)
         changed_cfg = True
         print("  + new tool found: {} ({}) - set its category (Organization, Modeling, Capture or Render) and description in tools.json".format(name, tid))
 
@@ -316,11 +528,15 @@ def detect_changes(cfg, notes):
     prev = state.get("__runtime__")
     if prev and prev["fingerprint"] != fp and prev["version"] == current:
         new = bump(current)
-        VERSION_FILE.write_text(text.replace('RUNTIME_VERSION = "{}"'.format(current), 'RUNTIME_VERSION = "{}"'.format(new)), encoding="utf-8")
+        if not dry_run:
+            VERSION_FILE.write_text(text.replace('RUNTIME_VERSION = "{}"'.format(current), 'RUNTIME_VERSION = "{}"'.format(new)), encoding="utf-8")
         print("  ^ DIM Hub runtime changed -> v{}".format(new))
         current = new
     state["__runtime__"] = {"version": current, "fingerprint": fp}
 
+    if dry_run:
+        print("  (dry run: tools.json, published.json and version.py left unchanged)")
+        return current
     if changed_cfg:
         (HERE / "tools.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     STATE_FILE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
@@ -333,7 +549,7 @@ def main():
         notes = sys.argv[sys.argv.index("--notes") + 1]
     cfg = json.loads((HERE / "tools.json").read_text(encoding="utf-8"))
     print("Checking for changes in {}".format(DIM_TOOLS))
-    runtime_version = detect_changes(cfg, notes)
+    runtime_version = detect_changes(cfg, notes, dry_run="--dry-run" in sys.argv)
     global RUNTIME_VERSION
     RUNTIME_VERSION = runtime_version
     ids = [t["id"] for t in cfg["tools"]]
@@ -343,7 +559,7 @@ def main():
     for sub in ("packages", "icons"):
         (DIST / sub).mkdir(parents=True)
     work = DIST / "_stage"
-    print("Building {} tools from {}".format(len(ids), DIM_TOOLS))
+    print("Building {} tools from {}  (NN id kind version size)".format(len(ids), DIM_TOOLS))
     packages = [build_tool(t, cfg.get("author", "DIM Studio"), work) for t in cfg["tools"]]
     shutil.rmtree(work, ignore_errors=True)
     runtime = build_runtime()

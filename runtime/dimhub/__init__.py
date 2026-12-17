@@ -205,8 +205,14 @@ def startup():
         hub = get_hub()
         macros.write_manager_macro(_write_brand_icon())
         for pid, entry in hub.registry.items():
-            if not os.path.isfile(macros.macro_path(pid)):
+            if entry.get("kind") != "installer" and not os.path.isfile(macros.macro_path(pid)):
                 macros.write_package_macro(pid, entry["name"], entry["version"], installer.icon_path(pid, entry))
+        # Tool buttons live on the shared DIM Tools toolbar (also moves them there on
+        # the first start after updating from DIM Hub 1.0.x).
+        try:
+            hub.sync_suite_toolbar()
+        except Exception:  # noqa: BLE001
+            log.error("DIM Tools toolbar sync failed")
         if not hub.settings.get("General", "AutoStart"):
             log.info("Startup: AutoStart off, only macros registered")
             return
