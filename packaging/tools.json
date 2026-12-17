@@ -3,6 +3,7 @@
   "author": "DIM Studio",
   "_local_only_comment": "dim_tools folders listed here stay on this PC: never added to DIM Hub or published.",
   "local_only": [
+    "DIM_GeoOptimizer",
     "SM_Renamer"
   ],
   "_draft_comment": "Tools with \"draft\": true are built into dist/catalog.local.json for testing only: never in catalog.json, never uploaded. Remove the flag to publish.",
@@ -33,24 +34,6 @@
       "version": "1.0.0",
       "category": "Render",
       "description": "Prepares and exports scenes for DIM virtual tours step by step: glass split, cleanup and optimization.",
-      "changelog": [
-        {
-          "version": "1.0.0",
-          "date": "2026-12-17",
-          "notes": [
-            "First release on DIM Hub."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dim_geo_optimizer",
-      "name": "DIM Geometry Optimizer",
-      "source": "DIM_GeoOptimizer",
-      "order": 2,
-      "version": "1.0.0",
-      "category": "Render",
-      "description": "Earlier version of VT DIM Exporter: finds glass, splits it and optimizes geometry for virtual tours.",
       "changelog": [
         {
           "version": "1.0.0",
