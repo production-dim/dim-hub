@@ -17,7 +17,8 @@ def body(r):
     r.check("same line", abs(hub_bar.y() - suite.y()) < 4, (hub_bar.geometry(), suite.geometry()))
     gap = suite.x() - (hub_bar.x() + hub_bar.width())
     r.check("DIM Tools bar starts right after the DIM Hub button", 0 <= gap < 16, "gap {} px".format(gap))
-    r.check("buttons show icon and name", suite.toolButtonStyle() == QtCore.Qt.ToolButtonTextBesideIcon, suite.toolButtonStyle())
+    want = QtCore.Qt.ToolButtonTextUnderIcon if T.hub().settings.get("Toolbar", "ButtonSize") == "large" else QtCore.Qt.ToolButtonTextBesideIcon
+    r.check("buttons show icon and name (laid out like the DIM Hub button)", suite.toolButtonStyle() == want, suite.toolButtonStyle())
     labels = [a.text() for a in suite.actions() if a.objectName().startswith("DIMTools_")]
     r.check("Auto Collect is on the same bar", "DIM Auto Collect" in labels, labels)
     r.line("labels: " + ", ".join(labels))
