@@ -6,10 +6,13 @@
 
 Everything lives in ONE release tagged 'catalog', so no release pile-up:
 catalog.json, every package zip, icons, the runtime zip and the installer .mzp.
-Assets no longer referenced by the new catalog are deleted.
+Older versions of each tool zip and runtime zip are kept (the newest KEEP_VERSIONS
+per name), because a 3ds Max that checked before this publish still points at
+them; anything else no longer referenced by the new catalog is deleted.
 """
 
 import json
+import re
 import pathlib
 import subprocess
 import sys
@@ -18,6 +21,28 @@ PROJECT = pathlib.Path(__file__).resolve().parent.parent
 DIST = PROJECT / "dist"
 sys.path.insert(0, str(PROJECT / "runtime"))
 from dimhub.version import CATALOG_TAG, GITHUB_REPO  # noqa: E402
+
+
+KEEP_VERSIONS = 3
+VERSIONED = re.compile(r"^(?P<family>.+)-(?P<version>\d+(?:\.\d+)*)\.zip$")
+
+
+def _version_key(v):
+    return tuple(int(x) for x in v.split("."))
+
+
+def stale_assets(current, wanted):
+    """Assets to delete: not in the new build, and not one of the newest
+    KEEP_VERSIONS versions of a tool/runtime zip."""
+    families = {}
+    for name in current | wanted:
+        m = VERSIONED.match(name)
+        if m:
+            families.setdefault(m.group("family"), []).append((_version_key(m.group("version")), name))
+    keep = set(wanted)
+    for items in families.values():
+        keep.update(name for _v, name in sorted(items, reverse=True)[:KEEP_VERSIONS])
+    return sorted(current - keep)
 
 
 def gh(*args, check=True):
@@ -37,7 +62,7 @@ def main():
 
     exists = gh("release", "view", CATALOG_TAG, "--repo", GITHUB_REPO, "--json", "assets", check=False)
     current = {a["name"] for a in json.loads(exists.stdout)["assets"]} if exists.returncode == 0 else set()
-    stale = sorted(current - wanted)
+    stale = stale_assets(current, wanted)
 
     print("Repo {}  release '{}'".format(GITHUB_REPO, CATALOG_TAG))
     print("  upload {} files, delete {} stale: {}".format(len(files), len(stale), ", ".join(stale) or "-"))
