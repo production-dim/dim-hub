@@ -8,52 +8,67 @@ import datetime
 import os
 import subprocess
 import sys
+import threading
+import time
 
 from . import catalog, host, installer, log, paths
-from .qt import QtCore, Qt, Signal, Slot
+from .qt import QtCore, Signal
 from .settings import Settings
 from .version import RUNTIME_VERSION
 
 
 # ---------------------------------------------------------------- async helper
-class _Relay(QtCore.QObject):
-    """Lives on the main thread; queued signal = callback runs on the main thread."""
-    done = Signal(object, object)
-
-    def __init__(self, callback):
-        super(_Relay, self).__init__()
-        self._callback = callback
-        self.done.connect(self._deliver, Qt.QueuedConnection)
-
-    @Slot(object, object)
-    def _deliver(self, result, error):
-        _LIVE.discard(self)
-        if self._callback:
-            self._callback(result, error)
+# 3ds Max keeps Python's GIL while its UI is idle, so a plain worker thread (or a
+# QThreadPool job) gets no time to run and a download never finishes. Instead a
+# daemon thread does the work and a main-thread QTimer polls for the result; each
+# tick sleeps a few ms, which releases the GIL and lets the worker progress.
+POLL_MS = 40
+YIELD_S = 0.008
+_JOBS = []
+_POLL_TIMER = None
 
 
-class _Job(QtCore.QRunnable):
-    def __init__(self, fn, relay):
-        super(_Job, self).__init__()
+class _Job(object):
+    def __init__(self, fn, callback):
         self.fn = fn
-        self.relay = relay
+        self.callback = callback
+        self.done = False
+        self.result = None
+        self.error = None
 
     def run(self):
         try:
-            result = self.fn()
-            self.relay.done.emit(result, None)
+            self.result = self.fn()
         except Exception as exc:  # noqa: BLE001 - surfaced to the UI
             log.error("Background job failed")
-            self.relay.done.emit(None, exc)
+            self.error = exc
+        self.done = True
 
 
-_LIVE = set()
+def _poll():
+    time.sleep(YIELD_S)  # hand the GIL to the worker threads
+    for job in [j for j in _JOBS if j.done]:
+        _JOBS.remove(job)
+        if job.callback:
+            try:
+                job.callback(job.result, job.error)
+            except Exception:  # noqa: BLE001
+                log.error("Background job callback failed")
+    if not _JOBS and _POLL_TIMER is not None:
+        _POLL_TIMER.stop()
 
 
 def run_async(fn, callback=None):
-    relay = _Relay(callback)
-    _LIVE.add(relay)
-    QtCore.QThreadPool.globalInstance().start(_Job(fn, relay))
+    global _POLL_TIMER
+    job = _Job(fn, callback)
+    _JOBS.append(job)
+    threading.Thread(target=job.run, name="DIMHubJob", daemon=True).start()
+    if _POLL_TIMER is None:
+        _POLL_TIMER = QtCore.QTimer()
+        _POLL_TIMER.setInterval(POLL_MS)
+        _POLL_TIMER.timeout.connect(_poll)
+    if not _POLL_TIMER.isActive():
+        _POLL_TIMER.start()
 
 
 def run_sync(fn, callback=None):
@@ -195,6 +210,11 @@ class Hub(QtCore.QObject):
             if result:
                 self.catalog, self.online = result
                 self.settings.set("Updates", "LastCheckUtc", datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"))
+                log.info("Catalog check: {} tool(s), {}, {} update(s), {} new".format(
+                    len(self.catalog_packages()), "online" if self.online else "offline (cached)",
+                    len(self.updates()), len(self.new_tools())))
+            else:
+                log.info("Catalog check failed: {}".format(error))
             self.busy_changed.emit("")
             self.changed.emit()
             if callback:
