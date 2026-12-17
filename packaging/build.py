@@ -161,6 +161,38 @@ def build_runtime():
     return {"version": RUNTIME_VERSION, "asset": zip_path.name, "sha256": sha256(zip_path)}
 
 
+def build_exe():
+    """DIM_Hub_Setup.exe: Tk setup window + embedded runtime (PyInstaller one-file)."""
+    import subprocess
+    work = DIST / "_pyi"
+    payload = work / "payload"
+    shutil.rmtree(work, ignore_errors=True)
+    payload.mkdir(parents=True)
+    shutil.copytree(RUNTIME_SRC / "dimhub", payload / "runtime" / "dimhub", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copyfile(INSTALLER_SRC / "dimhub_startup.ms", payload / "dimhub_startup.ms")
+
+    # App icon from the same logo the Manager draws.
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6 import QtWidgets
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])  # noqa: F841
+    from dimhub.ui import icons, theme
+    ico = payload / "dimhub.ico"
+    icons.logo_pixmap(theme.get(theme.DEFAULT), 128).toImage().save(str(ico), "ICO")
+
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
+           "--name", "DIM_Hub_Setup", "--icon", str(ico),
+           "--add-data", "{};payload".format(payload),
+           "--distpath", str(DIST), "--workpath", str(work / "build"), "--specpath", str(work),
+           str(INSTALLER_SRC / "setup_app.py")]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        print(res.stderr[-3000:])
+        raise SystemExit("PyInstaller failed.")
+    shutil.rmtree(work, ignore_errors=True)
+    exe = DIST / "DIM_Hub_Setup.exe"
+    print("  setup   -> {} ({} MB)".format(exe.name, round(exe.stat().st_size / 1048576.0, 1)))
+
+
 def write_catalogs(packages, runtime):
     now = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
     for name, base in (("catalog.json", RELEASE_BASE), ("catalog.local.json", DIST.as_uri() + "/")):
@@ -300,6 +332,8 @@ def main():
     packages = [build_tool(t, cfg.get("author", "DIM Studio"), work) for t in cfg["tools"]]
     shutil.rmtree(work, ignore_errors=True)
     runtime = build_runtime()
+    if "--no-exe" not in sys.argv:
+        build_exe()
     write_catalogs(packages, runtime)
     print("Done -> {}".format(DIST))
 

@@ -6,31 +6,52 @@ is added.
 
 ## Download
 
-**[⬇ Download DIM_Hub_Installer.mzp](https://github.com/production-dim/dim-hub/releases/download/catalog/DIM_Hub_Installer.mzp)**
+| | |
+|---|---|
+| **[⬇ DIM_Hub_Setup.exe](https://github.com/production-dim/dim-hub/releases/download/catalog/DIM_Hub_Setup.exe)** | **Recommended.** Installs DIM Hub into every 3ds Max version on the PC, without opening 3ds Max. |
+| [⬇ DIM_Hub_Installer.mzp](https://github.com/production-dim/dim-hub/releases/download/catalog/DIM_Hub_Installer.mzp) | Alternative: drag into a 3ds Max viewport. Installs into the 3ds Max that is open. |
 
-This link always points to the latest version.
+Both links always point to the latest version.
 
 ---
 
 ## Installation
 
-**Requirements:** Autodesk 3ds Max 2022 or newer on Windows (tested on 3ds Max 2025), and an
-internet connection to install and update tools.
+**Requirements:** Autodesk 3ds Max 2022 or newer on Windows (tested on 3ds Max 2025), opened at
+least once on this PC, and an internet connection to install and update tools.
 
-1. **Save your work.** Installing does not touch your scenes, but it's good practice.
-2. **Download** `DIM_Hub_Installer.mzp` with the link above.
-3. **Drag** the `.mzp` file from your Downloads folder into any 3ds Max **viewport**.
-4. When it finishes:
-   - The status bar at the bottom shows *DIM Hub installed*.
-   - The **DIM Hub Manager** window opens on the **Discover** tab.
-   - The **DIM Hub toolbar** appears at the top of 3ds Max.
+### Option A: Setup program (recommended)
+
+1. **Download** `DIM_Hub_Setup.exe` with the link above and double-click it.
+2. Windows may show **"Windows protected your PC"** because the program is not code-signed.
+   Click **More info > Run anyway**.
+3. The setup lists the 3ds Max versions found on this PC. Leave the ones you want ticked and click
+   **Install**.
+4. **Start 3ds Max.** The **DIM Hub Manager** opens on the **Discover** tab and the
+   **DIM Hub toolbar** appears at the top.
 5. In **Discover**, click **Install** on each tool you want. Each tool gets a **Run** button and a
    button on the DIM Hub toolbar.
 
-That's it. DIM Hub now loads by itself every time 3ds Max starts.
+If 3ds Max is open while you run the setup, DIM Hub starts the next time you open 3ds Max.
+Running the setup again is safe: it updates DIM Hub and keeps your tools and settings.
+
+**For IT / rolling out to every workstation:** `DIM_Hub_Setup.exe /silent` installs into all
+detected 3ds Max versions with no window. `DIM_Hub_Setup.exe /uninstall` removes it. Exit code
+`0` = done, `1` = no 3ds Max user folder found (start 3ds Max once first), `2` = error.
+Run it as the artist's own Windows user, since it installs into that user's 3ds Max folders.
+
+### Option B: Drag-and-drop into 3ds Max
+
+1. **Save your work.**
+2. **Download** `DIM_Hub_Installer.mzp` with the link above.
+3. **Drag** the `.mzp` file into any 3ds Max **viewport**.
+4. The status bar shows *DIM Hub installed*, the **Manager** opens on **Discover** and the
+   **DIM Hub toolbar** appears. Install the tools you want from **Discover**.
 
 > If dragging the file does nothing, use **Scripting > Run Script...**, set the file type to
 > *All files (\*.\*)*, and open `DIM_Hub_Installer.mzp`.
+
+Either way, DIM Hub then loads by itself every time 3ds Max starts.
 
 ### Opening DIM Hub later
 
@@ -65,7 +86,7 @@ After a **DIM Hub** update, restart 3ds Max to finish. Tool updates work right a
 ## Uninstall
 
 In the Manager open **Settings** (gear icon) **> Uninstall > Uninstall DIM Hub**, then restart
-3ds Max.
+3ds Max. Or close 3ds Max, run `DIM_Hub_Setup.exe` and click **Uninstall**.
 
 This removes DIM Hub, its toolbar, its startup entry and the tools it installed. Your `.max` scenes
 are never changed, and each tool's saved settings are kept, so reinstalling picks up where you
@@ -127,7 +148,7 @@ runtime/dimhub/        the runtime that runs inside 3ds Max (Python + PySide6)
   macros.py            generated macroScripts, category "DIM Hub"
   toolbar.py           docked toolbar in the 3ds Max main window
   ui/                  Manager, cards, Settings, Details, Toolbar Configurator, notification, themes
-installer/             files inside DIM_Hub_Installer.mzp
+installer/             files inside DIM_Hub_Installer.mzp, and setup_app.py (DIM_Hub_Setup.exe)
 packaging/tools.json   published tools: versions, categories, descriptions, changelogs
 packaging/build.py     builds dist/ (packages, icons, catalog.json, runtime zip, .mzp)
 packaging/publish.py   uploads dist/ to the "catalog" GitHub release

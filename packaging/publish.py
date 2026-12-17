@@ -26,7 +26,7 @@ def gh(*args, check=True):
 
 def main():
     dry = "--dry-run" in sys.argv
-    files = [DIST / "catalog.json", DIST / "DIM_Hub_Installer.mzp"]
+    files = [DIST / "catalog.json", DIST / "DIM_Hub_Installer.mzp", DIST / "DIM_Hub_Setup.exe"]
     files += sorted(DIST.glob("dimhub-runtime-*.zip"))
     files += sorted((DIST / "packages").glob("*.zip"))
     files += sorted((DIST / "icons").glob("*.png"))

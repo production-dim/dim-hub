@@ -194,7 +194,11 @@ def startup():
             return
         hub.changed.connect(lambda: toolbar.refresh(hub))
         QtCore.QTimer.singleShot(500, lambda: toolbar.refresh(hub))
-        if hub.settings.get("General", "OpenManagerOnStartup"):
+        first_run = os.path.join(paths.data_dir(), "first_run")  # left by DIM_Hub_Setup.exe
+        if os.path.isfile(first_run):
+            os.remove(first_run)
+            QtCore.QTimer.singleShot(1500, lambda: open_manager(tab="discover"))
+        elif hub.settings.get("General", "OpenManagerOnStartup"):
             QtCore.QTimer.singleShot(1500, open_manager)
         # Every 3ds Max start: check now and remind about anything pending.
         QtCore.QTimer.singleShot(8000, lambda: _background_update_check(force=True))
