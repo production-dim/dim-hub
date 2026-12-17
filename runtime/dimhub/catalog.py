@@ -12,6 +12,8 @@ catalog.json schema 1:
      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["..."]}]}
   ]
 }
+Runtime 1.1+ also reads "installer_packages" (same fields plus "kind": "installer"),
+kept apart so runtime 1.0.x never offers a tool it cannot install.
 URLs may also be local paths or file:/// URLs (used for testing before publishing).
 """
 
@@ -104,7 +106,7 @@ def fetch(url):
         with open(_cache_file(), "w", encoding="utf-8") as fh:
             json.dump(data, fh, indent=2)
         _cache_icons(data)
-        log.info("Catalog loaded: {} packages from {}".format(len(data["packages"]), url))
+        log.info("Catalog loaded: {} packages from {}".format(len(data["packages"]) + len(data.get("installer_packages") or []), url))
         return data, True
     except Exception:
         log.error("Catalog fetch failed for " + url)
@@ -124,7 +126,7 @@ def icon_cache_path(pkg):
 
 
 def _cache_icons(data):
-    for pkg in data.get("packages", []):
+    for pkg in data.get("packages", []) + (data.get("installer_packages") or []):
         url = pkg.get("icon_url")
         if not url:
             continue
