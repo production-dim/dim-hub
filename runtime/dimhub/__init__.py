@@ -161,7 +161,7 @@ def _background_update_check(force=False):
     def done(result, _error):
         if not result:
             return
-        toolbar.refresh(hub)
+        toolbar.schedule_refresh(hub)
         if s.get("Updates", "AutoInstallPackages") and hub.updates():
             hub.install_many([v["id"] for v in hub.updates()], lambda *_: toolbar.refresh(hub))
             host.prompt("DIM Hub: installing {} tool update(s)...".format(len(hub.updates())))
@@ -193,8 +193,8 @@ def startup():
         if not hub.settings.get("General", "AutoStart"):
             log.info("Startup: AutoStart off, only macros registered")
             return
-        hub.changed.connect(lambda: toolbar.refresh(hub))
-        QtCore.QTimer.singleShot(500, lambda: toolbar.refresh(hub))
+        hub.changed.connect(lambda: toolbar.schedule_refresh(hub))
+        QtCore.QTimer.singleShot(500, lambda: toolbar.schedule_refresh(hub))
         first_run = os.path.join(paths.data_dir(), "first_run")  # left by DIM_Hub_Setup.exe
         if os.path.isfile(first_run):
             os.remove(first_run)

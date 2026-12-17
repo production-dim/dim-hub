@@ -82,16 +82,43 @@ def build(hub, parent=None):
     return bar
 
 
+def _remove_all(main):
+    """Remove every DIM Hub toolbar now. deleteLater() alone leaves the old bar
+    findable by name until the event loop runs, so a quick second rebuild would
+    remove that one again and leave the newer bar behind as a duplicate."""
+    for old in main.findChildren(QtWidgets.QToolBar, OBJECT_NAME):
+        main.removeToolBar(old)
+        old.setObjectName("")
+        old.hide()
+        old.setParent(None)
+        old.deleteLater()
+
+
+_pending_hub = None
+
+
+def schedule_refresh(hub):
+    """Coalesce bursts of changes (catalog check, settings saves) into one rebuild."""
+    global _pending_hub
+    if _pending_hub is None:
+        QtCore.QTimer.singleShot(150, _flush)
+    _pending_hub = hub
+
+
+def _flush():
+    global _pending_hub
+    hub, _pending_hub = _pending_hub, None
+    if hub is not None:
+        refresh(hub)
+
+
 def refresh(hub):
     """Rebuild the docked toolbar in Max to match settings. No-op outside Max."""
     global _bar
     main = host.main_window()
     if main is None or not isinstance(main, QtWidgets.QMainWindow):
         return
-    old = main.findChild(QtWidgets.QToolBar, OBJECT_NAME)
-    if old is not None:
-        main.removeToolBar(old)
-        old.deleteLater()
+    _remove_all(main)
     _bar = None
     if not hub.settings.get("Toolbar", "Visible"):
         return
@@ -104,7 +131,4 @@ def remove():
     main = host.main_window()
     if main is None:
         return
-    old = main.findChild(QtWidgets.QToolBar, OBJECT_NAME)
-    if old is not None:
-        main.removeToolBar(old)
-        old.deleteLater()
+    _remove_all(main)
