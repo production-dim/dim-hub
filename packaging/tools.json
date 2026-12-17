@@ -1,6 +1,10 @@
 {
   "_comment": "Source of truth for what DIM Hub publishes. Bump 'version' and add a changelog entry, then run build.py.",
   "author": "DIM Studio",
+  "_local_only_comment": "dim_tools folders listed here stay on this PC: never added to DIM Hub or published.",
+  "local_only": [
+    "DIM_AutoCollect"
+  ],
   "tools": [
     {
       "id": "vt_dim_exporter",

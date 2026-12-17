@@ -284,7 +284,7 @@ def detect_changes(cfg, notes):
     changed_cfg = False
 
     # New tools: any dim_tools/<X>/SourceCode/<X>.py not listed yet.
-    listed = {t["source"] for t in cfg["tools"]}
+    listed = {t["source"] for t in cfg["tools"]} | set(cfg.get("local_only", []))
     for folder in sorted(p for p in DIM_TOOLS.iterdir() if p.is_dir()):
         if folder.name in listed or not (folder / "SourceCode" / (folder.name + ".py")).is_file():
             continue
