@@ -29,7 +29,7 @@
     {
       "id": "vt_dim_exporter",
       "name": "VT DIM Exporter",
-      "source": "VT_DIM_EXPORTER",
+      "source": "01_DIM_VT_Exporter",
       "order": 1,
       "version": "1.0.0",
       "category": "Render",
@@ -65,7 +65,7 @@
     {
       "id": "dim_planter_builder",
       "name": "DIM Planter Builder",
-      "source": "DIM_PlanterBuilder",
+      "source": "03_DIM_Planter_Builder",
       "order": 3,
       "version": "1.0.0",
       "category": "Modeling",
@@ -83,7 +83,7 @@
     {
       "id": "lds_assets_organizer",
       "name": "LDS Assets Organizer",
-      "source": "LDS_AssetsOrganizer",
+      "source": "04_DIM_LDS_Assets_Organizer",
       "order": 4,
       "version": "1.0.0",
       "category": "Organization",
@@ -101,7 +101,7 @@
     {
       "id": "geometry_renamer",
       "name": "Geometry Renamer",
-      "source": "Geometry_Renamer",
+      "source": "05_DIM_Geometry_Renamer",
       "order": 5,
       "version": "1.0.0",
       "category": "Organization",
@@ -119,7 +119,7 @@
     {
       "id": "scn_layer_organizer",
       "name": "SCN Layer Organizer",
-      "source": "SCN_LayerOrganizer",
+      "source": "06_DIM_SCN_Layer_Organizer",
       "order": 6,
       "version": "1.0.0",
       "category": "Organization",
@@ -137,7 +137,7 @@
     {
       "id": "mapping_tool",
       "name": "Mapping Tool",
-      "source": "MappingTool",
+      "source": "07_DIM_Mapping_Tool",
       "order": 7,
       "version": "1.0.0",
       "category": "Modeling",
@@ -155,7 +155,7 @@
     {
       "id": "viewport_capture",
       "name": "Viewport Capture",
-      "source": "ViewportCapture",
+      "source": "08_DIM_Viewport_Capture",
       "order": 8,
       "version": "1.0.1",
       "category": "Capture",
@@ -180,7 +180,7 @@
     {
       "id": "viewport_recorder",
       "name": "Viewport Recorder",
-      "source": "ViewportRecorder",
+      "source": "09_DIM_Viewport_Recorder",
       "order": 9,
       "version": "1.0.0",
       "category": "Capture",
