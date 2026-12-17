@@ -229,7 +229,7 @@ class Hub(QtCore.QObject):
 
         self.runner(lambda: catalog.fetch(url), done)
 
-    def install(self, pkg_id, callback=None):
+    def install(self, pkg_id, callback=None, _retried=False):
         remote = self.catalog_packages().get(pkg_id)
         if not remote:
             self.notify.emit("error", "{} is not in the catalog.".format(pkg_id))
@@ -238,6 +238,13 @@ class Hub(QtCore.QObject):
         self._set_busy(pkg_id, verb)
 
         def done(staged, error):
+            if error is not None and not _retried:
+                # Usually a catalog older than the files on GitHub (a publish happened
+                # since the last check): reload the catalog and try once more.
+                log.info("Install of {} failed ({}); reloading catalog and retrying".format(pkg_id, error))
+                self._set_busy(pkg_id, None)
+                self.refresh(lambda *_: self.install(pkg_id, callback, _retried=True))
+                return
             if error is None:
                 try:
                     self._reset_tool(pkg_id)
@@ -275,12 +282,16 @@ class Hub(QtCore.QObject):
         self.changed.emit()
         self.notify.emit("info", "{} removed.".format(name))
 
-    def update_runtime(self, callback=None):
+    def update_runtime(self, callback=None, _retried=False):
         info = self.runtime_update()
         if not info:
             return
 
         def done(staged, error):
+            if error is not None and not _retried:
+                log.info("DIM Hub update failed ({}); reloading catalog and retrying".format(error))
+                self.refresh(lambda *_: self.update_runtime(callback, _retried=True))
+                return
             if error is None:
                 try:
                     installer.activate_runtime(staged)

@@ -123,7 +123,7 @@ def build_tool(tool, author, workdir):
     zip_path = DIST / "packages" / zip_name
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(stage.iterdir()):
-            zf.write(f, f.name)
+            zip_add(zf, f, f.name)
 
     icon_name = None
     if has_icon:
@@ -143,19 +143,33 @@ def build_tool(tool, author, workdir):
     return entry_meta
 
 
+
+FIXED_ZIP_TIME = (2020, 1, 1, 0, 0, 0)
+
+
+def zip_add(zf, path, arcname):
+    """Add a file with a fixed timestamp and permissions, so an unchanged tool
+    always zips to identical bytes (same sha256). Otherwise every publish changes
+    every checksum and clients holding the previous catalog fail to install."""
+    info = zipfile.ZipInfo(arcname, date_time=FIXED_ZIP_TIME)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o644 << 16
+    zf.writestr(info, pathlib.Path(path).read_bytes())
+
+
 def build_runtime():
     zip_path = DIST / "dimhub-runtime-{}.zip".format(RUNTIME_VERSION)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted((RUNTIME_SRC / "dimhub").rglob("*")):
             if f.is_file() and "__pycache__" not in f.parts:
-                zf.write(f, f.relative_to(RUNTIME_SRC).as_posix())
+                zip_add(zf, f, f.relative_to(RUNTIME_SRC).as_posix())
     mzp = DIST / "DIM_Hub_Installer.mzp"
     with zipfile.ZipFile(mzp, "w", zipfile.ZIP_DEFLATED) as zf:
         for name in ("mzp.run", "install.ms", "install_hub.py", "dimhub_startup.ms"):
-            zf.write(INSTALLER_SRC / name, name)
+            zip_add(zf, INSTALLER_SRC / name, name)
         for f in sorted((RUNTIME_SRC / "dimhub").rglob("*")):
             if f.is_file() and "__pycache__" not in f.parts:
-                zf.write(f, "runtime/" + f.relative_to(RUNTIME_SRC).as_posix())
+                zip_add(zf, f, "runtime/" + f.relative_to(RUNTIME_SRC).as_posix())
     print("  runtime {}  -> {} ({} KB), {} ({} KB)".format(
         RUNTIME_VERSION, zip_path.name, zip_path.stat().st_size // 1024, mzp.name, mzp.stat().st_size // 1024))
     return {"version": RUNTIME_VERSION, "asset": zip_path.name, "sha256": sha256(zip_path)}
