@@ -36,6 +36,7 @@ DEFAULTS = {
         "TitleMode": "name",         # name | none
         "SubtitleMode": "version",   # version | author | none
         "DockPosition": "top",       # top | bottom | left | right
+        "Position": {},              # where the user left the bar (edge + neighbour toolbars)
         "Order": [],
         "Hidden": [],
         "Theme": "dim-orange",

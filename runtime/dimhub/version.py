@@ -1,7 +1,7 @@
 """Static identity of the DIM Hub runtime."""
 
 APP_NAME = "DIM Hub"
-RUNTIME_VERSION = "1.0.6"
+RUNTIME_VERSION = "1.0.7"
 AUTHOR = "DIM Studio"
 
 GITHUB_REPO = "production-dim/dim-hub"

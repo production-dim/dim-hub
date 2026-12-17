@@ -29,8 +29,10 @@ QToolBar#{name} QToolButton#hubButtonAlert {{ border-color: {accent}; background
 """.format(name=OBJECT_NAME, **t)
 
 
-def build(hub, parent=None):
-    """Create (or rebuild) the toolbar widget. Returns the QToolBar."""
+def build(hub, parent=None, bar=None):
+    """Fill a toolbar with the hub button and tool buttons. With bar=None a new
+    QToolBar is created; otherwise the given one is emptied and refilled in place,
+    so it stays exactly where it is docked. Returns the QToolBar."""
     s = hub.settings
     t = themes.get(s.get("Toolbar", "Theme"))
     size_key = s.get("Toolbar", "ButtonSize") or "medium"
@@ -38,8 +40,15 @@ def build(hub, parent=None):
     title_mode = s.get("Toolbar", "TitleMode")
     sub_mode = s.get("Toolbar", "SubtitleMode")
 
-    bar = QtWidgets.QToolBar("DIM Hub", parent)
-    bar.setObjectName(OBJECT_NAME)
+    if bar is None:
+        bar = QtWidgets.QToolBar("DIM Hub", parent)
+        bar.setObjectName(OBJECT_NAME)
+    else:
+        for action in bar.actions():
+            widget = bar.widgetForAction(action)
+            if widget is not None:
+                widget.deleteLater()
+        bar.clear()
     bar.setIconSize(QtCore.QSize(px, px))
     bar.setStyleSheet(_qss(t))
     if size_key == "icon" or title_mode == "none":
@@ -83,11 +92,12 @@ def build(hub, parent=None):
     return bar
 
 
-def _remove_all(main):
-    """Remove every DIM Hub toolbar now. deleteLater() alone leaves the old bar
-    findable by name until the event loop runs, so a quick second rebuild would
-    remove that one again and leave the newer bar behind as a duplicate."""
+def _remove_all(main, keep=None):
+    """Remove every DIM Hub toolbar except `keep`, right away (deleteLater() alone
+    leaves the old bar findable by name until the event loop runs)."""
     for old in main.findChildren(QtWidgets.QToolBar, OBJECT_NAME):
+        if old is keep:
+            continue
         main.removeToolBar(old)
         old.setObjectName("")
         old.hide()
@@ -95,6 +105,91 @@ def _remove_all(main):
         old.deleteLater()
 
 
+# ---------------------------------------------------------------- position memory
+# Saved in settings Toolbar.Position: the dock edge plus the toolbars around the
+# DIM Hub bar, so the next 3ds Max session puts it back in the same spot.
+_AREA_KEYS = {v: k for k, v in AREAS.items()}
+
+
+def _neighbours(main, bar):
+    area = main.toolBarArea(bar)
+    horizontal = area in (Qt.TopToolBarArea, Qt.BottomToolBarArea)
+    line = (lambda w: w.y()) if horizontal else (lambda w: w.x())
+    pos = (lambda w: w.x()) if horizontal else (lambda w: w.y())
+    others = [tb for tb in main.findChildren(QtWidgets.QToolBar)
+              if tb is not bar and tb.parent() is main and tb.objectName() and tb.isVisible()
+              and not tb.isFloating() and main.toolBarArea(tb) == area]
+    same = [tb for tb in others if abs(line(tb) - line(bar)) < 4]
+    after = sorted([tb for tb in same if pos(tb) > pos(bar)], key=pos)
+    before = sorted([tb for tb in same if pos(tb) < pos(bar)], key=pos)
+    later_lines = [tb for tb in others if line(tb) - line(bar) >= 4]
+    next_line_first = min(later_lines, key=lambda w: (line(w), pos(w))) if later_lines else None
+    return {
+        "area": _AREA_KEYS.get(area, "top"),
+        "next": after[0].objectName() if after else "",
+        "prev": before[-1].objectName() if before else "",
+        "next_line": next_line_first.objectName() if next_line_first else "",
+    }
+
+
+def save_position(hub):
+    main = host.main_window()
+    bar = _bar
+    if main is None or bar is None or not bar.isVisible() or bar.isFloating():
+        return
+    position = _neighbours(main, bar)
+    if position != hub.settings.get("Toolbar", "Position"):
+        hub.settings.set("Toolbar", "Position", position)
+    if hub.settings.get("Toolbar", "DockPosition") != position["area"]:
+        hub.settings.set("Toolbar", "DockPosition", position["area"])
+    global _applied_dock
+    _applied_dock = position["area"]
+
+
+def _place(main, bar, hub):
+    """Dock a new bar where it was last time (or at the chosen edge)."""
+    position = hub.settings.get("Toolbar", "Position") or {}
+    area_key = position.get("area") or hub.settings.get("Toolbar", "DockPosition") or "top"
+    area = AREAS.get(area_key, Qt.TopToolBarArea)
+
+    def find(name):
+        if not name:
+            return None
+        tb = main.findChild(QtWidgets.QToolBar, name)
+        return tb if tb is not None and tb.parent() is main and main.toolBarArea(tb) == area else None
+
+    nxt, prev, next_line = find(position.get("next")), find(position.get("prev")), find(position.get("next_line"))
+    if nxt is not None:                   # someone to our right: go just before it
+        main.insertToolBar(nxt, bar)
+    elif prev is not None:                # last on its line: go before prev, then move prev back in front
+        main.insertToolBar(prev, bar)
+        main.insertToolBar(bar, prev)
+    elif next_line is not None:           # alone on a line above next_line
+        main.insertToolBar(next_line, bar)
+        main.insertToolBarBreak(next_line)
+    else:
+        main.addToolBar(area, bar)
+
+
+class _MoveWatcher(QtCore.QObject):
+    """Saves the bar position (debounced) whenever the user drags it."""
+
+    def __init__(self, hub):
+        super(_MoveWatcher, self).__init__()
+        self.hub = hub
+        self.timer = QtCore.QTimer()
+        self.timer.setSingleShot(True)
+        self.timer.setInterval(800)
+        self.timer.timeout.connect(lambda: save_position(self.hub))
+
+    def eventFilter(self, obj, event):
+        if event.type() in (QtCore.QEvent.Move, QtCore.QEvent.Show):
+            self.timer.start()
+        return False
+
+
+_watcher = None
+_applied_dock = None
 _pending_hub = None
 
 
@@ -114,22 +209,41 @@ def _flush():
 
 
 def refresh(hub):
-    """Rebuild the docked toolbar in Max to match settings. No-op outside Max."""
-    global _bar
+    """Bring the docked toolbar in line with settings, without moving it.
+    No-op outside Max."""
+    global _bar, _watcher, _applied_dock
     main = host.main_window()
     if main is None or not isinstance(main, QtWidgets.QMainWindow):
         return
-    _remove_all(main)
-    _bar = None
+    existing = [tb for tb in main.findChildren(QtWidgets.QToolBar, OBJECT_NAME) if tb.parent() is main]
+    keep = existing[0] if existing else None
+    _remove_all(main, keep=keep)
     if not hub.settings.get("Toolbar", "Visible"):
+        _remove_all(main)
+        _bar = None
         return
-    _bar = build(hub, main)
-    main.addToolBar(AREAS.get(hub.settings.get("Toolbar", "DockPosition"), Qt.TopToolBarArea), _bar)
+    dock = hub.settings.get("Toolbar", "DockPosition") or "top"
+    if keep is not None:
+        _bar = build(hub, main, bar=keep)              # refill in place: position untouched
+        if _applied_dock is not None and dock != _applied_dock:
+            # Dock position changed in Settings: move it there and forget the old spot.
+            hub.settings.set("Toolbar", "Position", {"area": dock, "next": "", "prev": "", "next_line": ""})
+            main.addToolBar(AREAS.get(dock, Qt.TopToolBarArea), _bar)
+    else:
+        _bar = build(hub, main)
+        _place(main, _bar, hub)
+    _applied_dock = dock
+    if _watcher is None:
+        _watcher = _MoveWatcher(hub)
+    _bar.removeEventFilter(_watcher)
+    _bar.installEventFilter(_watcher)
     _bar.show()
 
 
 def remove():
+    global _bar
     main = host.main_window()
     if main is None:
         return
     _remove_all(main)
+    _bar = None
