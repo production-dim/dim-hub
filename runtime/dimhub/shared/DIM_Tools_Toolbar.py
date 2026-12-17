@@ -1,6 +1,6 @@
 # DIM_Tools_Toolbar.py
 # DIM Studio - DIM Tools suite - shared "DIM Tools" toolbar
-# Version 1.0.0 (2026-12-17)
+# Version 1.1.0 (2026-12-17): buttons always show icon and name
 #
 # One toolbar for the whole suite. Every installed tool leaves a toolbar_entry.json
 # in (getDir #userScripts)\DIM_Tools\<Tool>\ and this module builds the bar from
@@ -24,7 +24,7 @@ except ImportError:
 import qtmax
 from pymxs import runtime as rt
 
-TOOLBAR_VERSION = "1.0.0"
+TOOLBAR_VERSION = "1.1.0"
 TOOLBAR_NAME = "DIMToolsToolbar"
 TOOLBAR_TITLE = "DIM Tools"
 STATE_KEY = "dim_tools_toolbar_state"
@@ -68,6 +68,8 @@ def _toolbar():
         bar.setObjectName(TOOLBAR_NAME)
         bar.setIconSize(QtCore.QSize(24, 24))
         main.addToolBar(QtCore.Qt.TopToolBarArea, bar)
+    # Icon and name on every button (DIM Hub may restyle the bar to match its theme).
+    bar.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
     return bar
 
 

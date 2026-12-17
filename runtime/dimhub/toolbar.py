@@ -2,7 +2,8 @@
 
 It holds the DIM Hub button only (opens the Manager, turns orange with the number
 of pending updates). Tool buttons live on the shared "DIM Tools" toolbar, in NN
-order, so a button never shows twice: see suitebar.py.
+order, so a button never shows twice: see suitebar.py. DIM Hub docks that toolbar
+right after its own, in the same style, every button with its icon and name.
 """
 
 from . import host
@@ -16,7 +17,10 @@ AREAS = {"top": Qt.TopToolBarArea, "bottom": Qt.BottomToolBarArea, "left": Qt.Le
 _bar = None
 
 
-def _qss(t):
+SUITE_NAME = "DIMToolsToolbar"
+
+
+def _qss(t, name=OBJECT_NAME):
     return """
 QToolBar#{name} {{ background: {bg}; border: none; spacing: 4px; padding: 2px; }}
 QToolBar#{name} QToolButton {{
@@ -26,7 +30,8 @@ QToolBar#{name} QToolButton {{
 QToolBar#{name} QToolButton:hover {{ background: {accent_fill}; border-color: {accent}; color: {accent_light}; }}
 QToolBar#{name} QToolButton#hubButton {{ border-color: {border_strong}; }}
 QToolBar#{name} QToolButton#hubButtonAlert {{ border-color: {accent}; background: {accent_fill}; color: {accent_light}; font-weight: 600; }}
-""".format(name=OBJECT_NAME, **t)
+QToolBar#{name} QToolButton:checked {{ border-color: {border_strong}; }}
+""".format(name=name, **t)
 
 
 def build(hub, parent=None, bar=None):
@@ -221,6 +226,46 @@ def refresh(hub):
     _bar.removeEventFilter(_watcher)
     _bar.installEventFilter(_watcher)
     _bar.show()
+    try:
+        attach_suite_bar(hub, _bar)
+    except Exception:  # noqa: BLE001
+        from . import log
+        log.error("Could not dock the DIM Tools toolbar")
+
+
+_suite_docked = None
+
+
+def attach_suite_bar(hub, hub_bar=None):
+    """Style the shared DIM Tools toolbar like the DIM Hub bar (icon + name on every
+    button) and dock it right after the DIM Hub button, once per session and again
+    whenever that toolbar is recreated. Returns True if the bar was found."""
+    global _suite_docked
+    main = host.main_window()
+    hub_bar = hub_bar or _bar
+    if main is None or not isinstance(main, QtWidgets.QMainWindow):
+        return False
+    found = [tb for tb in main.findChildren(QtWidgets.QToolBar, SUITE_NAME) if tb.parent() is main]
+    if not found:
+        return False
+    suite = found[0]
+    t = themes.get(hub.settings.get("Toolbar", "Theme"))
+    px = SIZES.get(hub.settings.get("Toolbar", "ButtonSize") or "medium", 24)
+    suite.setIconSize(QtCore.QSize(px, px))
+    suite.setToolButtonStyle(Qt.ToolButtonTextUnderIcon if hub.settings.get("Toolbar", "ButtonSize") == "large" else Qt.ToolButtonTextBesideIcon)
+    suite.setStyleSheet(_qss(t, SUITE_NAME))
+    if hub_bar is not None and hub_bar.isVisible() and not hub_bar.isFloating() and _suite_docked is not suite:
+        main.insertToolBar(hub_bar, suite)   # suite before hub ...
+        main.insertToolBar(suite, hub_bar)   # ... then hub back in front: hub, suite on hub's line
+        suite.show()
+        _suite_docked = suite
+    return True
+
+
+def attach_suite_bar_soon(hub):
+    """At start-up the suite toolbar may be built a few seconds after DIM Hub's."""
+    for ms in (300, 2000, 6000, 12000):
+        QtCore.QTimer.singleShot(ms, lambda: attach_suite_bar(hub))
 
 
 def remove():

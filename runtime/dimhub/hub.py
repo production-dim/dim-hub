@@ -215,6 +215,8 @@ class Hub(QtCore.QObject):
         """Bring every DIM Hub button on the DIM Tools toolbar in line (start-up,
         first run after updating from DIM Hub 1.0.x). Rebuilds the bar if needed."""
         changed = False
+        if suitebar.entries() and suitebar.ensure_toolbar_upgraded():
+            changed = True   # a newer shared toolbar module was installed: rebuild with it
         for pid in set(self.registry) | set(suitebar.hub_entry_ids()):
             if pid not in self.registry:
                 changed = suitebar.remove_entry(pid) or changed

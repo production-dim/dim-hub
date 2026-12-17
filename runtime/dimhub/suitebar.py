@@ -71,6 +71,13 @@ def ensure_toolbar():
     return dst
 
 
+def ensure_toolbar_upgraded():
+    """ensure_toolbar(), returning True if it installed a newer module."""
+    before = _version_of(bar_path())
+    ensure_toolbar()
+    return _version_of(bar_path()) != before
+
+
 def entries():
     """Every toolbar_entry.json under DIM_Tools (all tools, not only DIM Hub's)."""
     out = []

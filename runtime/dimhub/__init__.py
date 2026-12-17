@@ -218,6 +218,7 @@ def startup():
             return
         hub.changed.connect(lambda: toolbar.schedule_refresh(hub))
         QtCore.QTimer.singleShot(500, lambda: toolbar.schedule_refresh(hub))
+        toolbar.attach_suite_bar_soon(hub)
         first_run = os.path.join(paths.data_dir(), "first_run")  # left by DIM_Hub_Setup.exe
         if os.path.isfile(first_run):
             os.remove(first_run)
