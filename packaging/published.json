@@ -1,0 +1,46 @@
+{
+  "vt_dim_exporter": {
+    "version": "1.0.0",
+    "fingerprint": "3c41e96c0b391736f960bde6e7aaeb71c31c365eb0e0293fae7ea5d50ff22931"
+  },
+  "dim_geo_optimizer": {
+    "version": "1.0.0",
+    "fingerprint": "2a9c1b3821d7ff1f5162c2cb3d6ad17424d8e5d7779d65409183f974bed6da91"
+  },
+  "dim_planter_builder": {
+    "version": "1.0.0",
+    "fingerprint": "14eb2f319291dae10a9b961fa910e7b507217f3ccc44701557663a2e0acba114"
+  },
+  "lds_assets_organizer": {
+    "version": "1.0.0",
+    "fingerprint": "aa8c79da6ac145dcd6daf706bd6c96a68fe62069ba35b17774c40f3e2c0b68e4"
+  },
+  "geometry_renamer": {
+    "version": "1.0.0",
+    "fingerprint": "4909f727651cece70fa3c023d5dc01b31e50ce5769f54ffed5c8e8c4d2f8a878"
+  },
+  "sm_renamer": {
+    "version": "1.0.0",
+    "fingerprint": "c63f776d123d080f2f34cca686c551da5c580f8a64165225ba7e8dcc4f9588dd"
+  },
+  "scn_layer_organizer": {
+    "version": "1.0.0",
+    "fingerprint": "0edfbed5801a36b53c77b50f54be5af5d253613826b914b1d6b7bc53b5673174"
+  },
+  "mapping_tool": {
+    "version": "1.0.0",
+    "fingerprint": "adca1fcc6f6f807a8c4af23e2b2fdc1322eda563b1ddefb0667f221a9ee9a140"
+  },
+  "viewport_capture": {
+    "version": "1.0.0",
+    "fingerprint": "96433f9c78d400a6e47d98673aabbf5325ba9eb4e50e291867c55ba60e6bebfd"
+  },
+  "viewport_recorder": {
+    "version": "1.0.0",
+    "fingerprint": "0b2f81a014515236390d53a1a8537d0c6d8a312bf312cfa3a1543259a6b069d3"
+  },
+  "__runtime__": {
+    "version": "1.0.0",
+    "fingerprint": "c5a67fbd0ae4709709ed0ae061de8ba4e219d4953319f1ed0780ceb905a4e459"
+  }
+}

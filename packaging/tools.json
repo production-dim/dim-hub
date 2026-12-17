@@ -1,0 +1,66 @@
+{
+  "_comment": "Source of truth for what DIM Hub publishes. Bump 'version' and add a changelog entry, then run build.py.",
+  "author": "DIM Studio",
+  "tools": [
+    {
+      "id": "vt_dim_exporter", "name": "VT DIM Exporter", "source": "VT_DIM_EXPORTER", "version": "1.0.0",
+      "category": "Virtual Tour",
+      "description": "Prepares and exports scenes for DIM virtual tours step by step: glass split, cleanup and optimization.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "dim_geo_optimizer", "name": "DIM Geometry Optimizer", "source": "DIM_GeoOptimizer", "version": "1.0.0",
+      "category": "Virtual Tour",
+      "description": "Earlier version of VT DIM Exporter: finds glass, splits it and optimizes geometry for virtual tours.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "dim_planter_builder", "name": "DIM Planter Builder", "source": "DIM_PlanterBuilder", "version": "1.0.0",
+      "category": "Vegetation",
+      "description": "Builds dense, varied planter borders along splines with trailing, body, tall and accent plants.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "lds_assets_organizer", "name": "LDS Assets Organizer", "source": "LDS_AssetsOrganizer", "version": "1.0.0",
+      "category": "Vegetation",
+      "description": "Sets G-Buffer object IDs and sorts vegetation assets into the LDS > VEG layer hierarchy.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "geometry_renamer", "name": "Geometry Renamer", "source": "Geometry_Renamer", "version": "1.0.0",
+      "category": "Scene Organization",
+      "description": "Renames the selection to the standard SM_ category names with automatic numbering.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "sm_renamer", "name": "SM Renamer", "source": "SM_Renamer", "version": "1.0.0",
+      "category": "Scene Organization",
+      "description": "Earlier SM_ renamer: one object gets the base name, several get _001, _002 and so on.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "scn_layer_organizer", "name": "SCN Layer Organizer", "source": "SCN_LayerOrganizer", "version": "1.0.0",
+      "category": "Scene Organization",
+      "description": "Sorts cameras, lights and geometry into the standard DIM layer structure.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "mapping_tool", "name": "Mapping Tool", "source": "MappingTool", "version": "1.0.0",
+      "category": "Materials & UV",
+      "description": "Applies box UVW mapping to the selection with a real-world gizmo size in meters.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "viewport_capture", "name": "Viewport Capture", "source": "ViewportCapture", "version": "1.0.0",
+      "category": "Viewport",
+      "description": "Captures the viewport cropped to the safe frame and copies it to the clipboard.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    },
+    {
+      "id": "viewport_recorder", "name": "Viewport Recorder", "source": "ViewportRecorder", "version": "1.0.0",
+      "category": "Viewport",
+      "description": "Records the viewport over a frame range and saves an H.264 MP4 next to the scene.",
+      "changelog": [{"version": "1.0.0", "date": "2026-12-17", "notes": ["First release on DIM Hub."]}]
+    }
+  ]
+}

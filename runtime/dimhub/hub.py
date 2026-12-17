@@ -1,0 +1,317 @@
+"""The Hub service: one object that the Manager, toolbar and startup share.
+
+Holds settings, the installed registry and the catalog; runs network work in a
+thread pool and always delivers results back on the Qt main thread.
+"""
+
+import datetime
+import os
+import subprocess
+import sys
+
+from . import catalog, host, installer, log, paths
+from .qt import QtCore, Qt, Signal, Slot
+from .settings import Settings
+from .version import RUNTIME_VERSION
+
+
+# ---------------------------------------------------------------- async helper
+class _Relay(QtCore.QObject):
+    """Lives on the main thread; queued signal = callback runs on the main thread."""
+    done = Signal(object, object)
+
+    def __init__(self, callback):
+        super(_Relay, self).__init__()
+        self._callback = callback
+        self.done.connect(self._deliver, Qt.QueuedConnection)
+
+    @Slot(object, object)
+    def _deliver(self, result, error):
+        _LIVE.discard(self)
+        if self._callback:
+            self._callback(result, error)
+
+
+class _Job(QtCore.QRunnable):
+    def __init__(self, fn, relay):
+        super(_Job, self).__init__()
+        self.fn = fn
+        self.relay = relay
+
+    def run(self):
+        try:
+            result = self.fn()
+            self.relay.done.emit(result, None)
+        except Exception as exc:  # noqa: BLE001 - surfaced to the UI
+            log.error("Background job failed")
+            self.relay.done.emit(None, exc)
+
+
+_LIVE = set()
+
+
+def run_async(fn, callback=None):
+    relay = _Relay(callback)
+    _LIVE.add(relay)
+    QtCore.QThreadPool.globalInstance().start(_Job(fn, relay))
+
+
+def run_sync(fn, callback=None):
+    """Same contract as run_async, executed inline (tests / preview)."""
+    try:
+        result, error = fn(), None
+    except Exception as exc:  # noqa: BLE001
+        result, error = None, exc
+    if callback:
+        callback(result, error)
+
+
+# ---------------------------------------------------------------- Hub
+class Hub(QtCore.QObject):
+    changed = Signal()            # registry, catalog or settings changed
+    busy_changed = Signal(str)    # "" when idle
+    notify = Signal(str, str)     # level (info|error), message
+
+    def __init__(self):
+        super(Hub, self).__init__()
+        self.settings = Settings()
+        log.set_debug(self.settings.get("Developer", "DebugLogging"))
+        self.registry = installer.load_registry()
+        self.catalog = catalog.load_cached()
+        self.online = None          # None = not checked yet this session
+        self.busy = {}              # pkg_id -> label
+        self.runtime_staged = False
+        self.runner = run_async
+        self._tool_globals = {}
+
+    # ------------------------------------------------------------ views
+    def catalog_packages(self):
+        return {p["id"]: p for p in self.catalog.get("packages", []) if p.get("id")}
+
+    def _view(self, pkg_id, remote, local):
+        src = remote or local
+        view = {
+            "id": pkg_id,
+            "name": src.get("name", pkg_id),
+            "author": src.get("author", ""),
+            "category": src.get("category", "") or "Other",
+            "description": src.get("description", ""),
+            "changelog": (remote or {}).get("changelog") or (local or {}).get("changelog") or [],
+            "latest": (remote or {}).get("version"),
+            "installed": local is not None,
+            "installed_version": (local or {}).get("version"),
+            "remote": remote,
+        }
+        view["version"] = view["installed_version"] or view["latest"] or "0.0.0"
+        view["has_update"] = bool(local and remote and catalog.is_newer(remote["version"], local["version"]))
+        if local:
+            view["icon"] = installer.icon_path(pkg_id, local)
+            view["manuals"] = installer.manual_paths(pkg_id, local)
+        else:
+            path = catalog.icon_cache_path(remote)
+            view["icon"] = path if os.path.isfile(path) else None
+            view["manuals"] = {}
+        return view
+
+    def discover(self):
+        remote = self.catalog_packages()
+        return [self._view(pid, r, self.registry.get(pid)) for pid, r in sorted(remote.items(), key=lambda kv: kv[1].get("name", "").lower())]
+
+    def installed(self):
+        remote = self.catalog_packages()
+        views = [self._view(pid, remote.get(pid), local) for pid, local in self.registry.items()]
+        return self.sort_by_toolbar(views)
+
+    def updates(self):
+        return [v for v in self.installed() if v["has_update"]]
+
+    def new_tools(self):
+        """Catalog tools not installed here and never announced before."""
+        known = set(self.settings.get("Updates", "KnownPackages") or [])
+        return [v for v in self.discover() if not v["installed"] and v["id"] not in known]
+
+    def is_new(self, pkg_id):
+        return pkg_id not in self.registry and pkg_id not in set(self.settings.get("Updates", "KnownPackages") or [])
+
+    def mark_known(self, ids):
+        known = set(self.settings.get("Updates", "KnownPackages") or [])
+        if set(ids) - known:
+            self.settings.set("Updates", "KnownPackages", sorted(known | set(ids)))
+
+    def pending_signature(self):
+        rt = self.runtime_update()
+        items = ["{}@{}".format(v["id"], v["latest"]) for v in self.updates()]
+        items += ["new:{}@{}".format(v["id"], v["latest"]) for v in self.new_tools()]
+        if rt:
+            items.append("runtime@" + rt["version"])
+        return "|".join(sorted(items))
+
+    def toolbar_order(self):
+        order = [pid for pid in (self.settings.get("Toolbar", "Order") or []) if pid in self.registry]
+        rest = sorted((pid for pid in self.registry if pid not in order), key=lambda p: self.registry[p]["name"].lower())
+        return order + rest
+
+    def sort_by_toolbar(self, views):
+        order = self.toolbar_order()
+        return sorted(views, key=lambda v: order.index(v["id"]) if v["id"] in order else 9999)
+
+    def set_toolbar_order(self, ids):
+        self.settings.set("Toolbar", "Order", list(ids))
+        self.changed.emit()
+
+    def set_hidden(self, pkg_id, hidden):
+        current = set(self.settings.get("Toolbar", "Hidden") or [])
+        (current.add if hidden else current.discard)(pkg_id)
+        self.settings.set("Toolbar", "Hidden", sorted(current))
+        self.changed.emit()
+
+    def is_hidden(self, pkg_id):
+        return pkg_id in (self.settings.get("Toolbar", "Hidden") or [])
+
+    def categories(self):
+        cats = set(v["category"] for v in self.discover()) | set(v["category"] for v in self.installed())
+        return sorted(c for c in cats if c)
+
+    def runtime_update(self):
+        info = self.catalog.get("runtime") or {}
+        if info.get("version") and info.get("url") and catalog.is_newer(info["version"], RUNTIME_VERSION):
+            return info
+        return None
+
+    # ------------------------------------------------------------ actions
+    def _set_busy(self, pkg_id, label):
+        if label:
+            self.busy[pkg_id] = label
+        else:
+            self.busy.pop(pkg_id, None)
+        self.busy_changed.emit(label or "")
+        self.changed.emit()
+
+    def refresh(self, callback=None):
+        url = self.settings.get("Updates", "CatalogUrl")
+        self.busy_changed.emit("Checking catalog...")
+
+        def done(result, error):
+            if result:
+                self.catalog, self.online = result
+                self.settings.set("Updates", "LastCheckUtc", datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"))
+            self.busy_changed.emit("")
+            self.changed.emit()
+            if callback:
+                callback(result, error)
+
+        self.runner(lambda: catalog.fetch(url), done)
+
+    def install(self, pkg_id, callback=None):
+        remote = self.catalog_packages().get(pkg_id)
+        if not remote:
+            self.notify.emit("error", "{} is not in the catalog.".format(pkg_id))
+            return
+        verb = "Updating" if pkg_id in self.registry else "Installing"
+        self._set_busy(pkg_id, verb)
+
+        def done(staged, error):
+            if error is None:
+                try:
+                    installer.activate(pkg_id, staged)
+                except Exception as exc:  # noqa: BLE001
+                    log.error("Activate failed")
+                    error = exc
+            self.registry = installer.load_registry()
+            self._set_busy(pkg_id, None)
+            if error is None:
+                self.notify.emit("info", "{} {} installed.".format(remote["name"], remote["version"]))
+            else:
+                self.notify.emit("error", "Could not install {}: {}".format(remote["name"], error))
+            if callback:
+                callback(error is None, error)
+
+        self.runner(lambda: installer.fetch_package(remote), done)
+
+    def install_many(self, ids, callback=None):
+        ids = list(ids)
+
+        def step(ok=None, err=None):
+            if not ids:
+                if callback:
+                    callback(True, None)
+                return
+            self.install(ids.pop(0), step)
+
+        step()
+
+    def uninstall(self, pkg_id):
+        name = self.registry.get(pkg_id, {}).get("name", pkg_id)
+        installer.uninstall(pkg_id)
+        self.registry = installer.load_registry()
+        self.changed.emit()
+        self.notify.emit("info", "{} removed.".format(name))
+
+    def update_runtime(self, callback=None):
+        info = self.runtime_update()
+        if not info:
+            return
+
+        def done(staged, error):
+            if error is None:
+                try:
+                    installer.activate_runtime(staged)
+                    self.runtime_staged = True
+                    self.notify.emit("info", "DIM Hub {} downloaded. Restart 3ds Max to finish.".format(info["version"]))
+                except Exception as exc:  # noqa: BLE001
+                    error = exc
+            if error is not None:
+                self.notify.emit("error", "Runtime update failed: {}".format(error))
+            self.changed.emit()
+            if callback:
+                callback(error is None, error)
+
+        self.runner(lambda: installer.fetch_runtime(info), done)
+
+    def run(self, pkg_id):
+        """Execute a tool. Each tool keeps one persistent globals dict, so a
+        tool that closes its previous window on relaunch keeps working."""
+        entry = self.registry.get(pkg_id)
+        if not entry:
+            self.notify.emit("error", "{} is not installed.".format(pkg_id))
+            return
+        path = os.path.join(paths.package_dir(pkg_id), entry["entry"])
+        if not host.IN_MAX:
+            log.info("Preview mode: would run " + path)
+            self.notify.emit("info", "Preview mode: {} would start in 3ds Max.".format(entry["name"]))
+            return
+        try:
+            if path.lower().endswith(".py"):
+                with open(path, "rb") as fh:  # bytes: honours any coding declaration
+                    code = compile(fh.read(), path, "exec")
+                g = self._tool_globals.setdefault(pkg_id, {"__name__": "__main__", "__builtins__": __builtins__})
+                g["__file__"] = path
+                folder = os.path.dirname(path)
+                if folder not in sys.path:
+                    sys.path.insert(0, folder)
+                exec(code, g)
+            else:  # .ms / .mse
+                host.file_in(path)
+            log.info("Ran " + pkg_id)
+        except Exception as exc:  # noqa: BLE001
+            log.error("Run failed: " + pkg_id)
+            self.notify.emit("error", "{} failed to start: {}".format(entry["name"], exc))
+
+    @staticmethod
+    def open_path(path):
+        if path and os.path.exists(path):
+            if sys.platform.startswith("win"):
+                os.startfile(path)  # noqa: S606
+            else:
+                subprocess.Popen(["xdg-open", path])
+
+    def update_due(self):
+        last = self.settings.get("Updates", "LastCheckUtc")
+        if not last:
+            return True
+        try:
+            then = datetime.datetime.strptime(last, "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            return True
+        hours = float(self.settings.get("Updates", "FrequencyHours") or 24)
+        return datetime.datetime.utcnow() - then >= datetime.timedelta(hours=hours)

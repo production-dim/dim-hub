@@ -1,0 +1,5 @@
+name "DIM Hub"
+description "DIM Studio tools manager for 3ds Max"
+version 1
+run "install.ms"
+clear temp on MAX exit
