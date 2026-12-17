@@ -183,16 +183,16 @@
       "name": "DIM Slope Between Points",
       "source": "10_DIM_Slope_Between_Points",
       "order": 10,
-      "version": "1.7.0",
+      "version": "2.0.0",
       "category": "Modeling",
       "description": "Sets the slope between two reference points directly in the active Edit Poly.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.7.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: button on the DIM Tools toolbar, English window in the DIM style, clean uninstall."
           ]
         }
       ]
@@ -202,16 +202,16 @@
       "name": "DIM Corona Bitmap Drop",
       "source": "11_DIM_Corona_Bitmap_Drop",
       "order": 11,
-      "version": "1.3.0",
+      "version": "2.0.0",
       "category": "Render",
       "description": "Drag images from Explorer into the Slate Material Editor to create one CoronaBitmap per file.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.3.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: on/off button on the DIM Tools toolbar, English messages, clean uninstall."
           ]
         }
       ]
@@ -221,16 +221,16 @@
       "name": "DIM Connect Multi",
       "source": "12_DIM_Connect_Multi",
       "order": 12,
-      "version": "1.1.0",
+      "version": "2.0.0",
       "category": "Modeling",
       "description": "Connects a saved vertex A to many vertices at once by splitting the existing faces.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.1.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: button on the DIM Tools toolbar, English window in the DIM style, clean uninstall."
           ]
         }
       ]
@@ -240,16 +240,16 @@
       "name": "DIM Slate Copy Paste",
       "source": "13_DIM_Slate_Copy_Paste",
       "order": 13,
-      "version": "1.1.0",
+      "version": "2.0.0",
       "category": "Organization",
       "description": "Copy and paste Slate Material Editor nodes with Ctrl+C / Ctrl+V between 3ds Max sessions.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.1.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: button on the DIM Tools toolbar, English window, clean uninstall. Copies to and from 1.1 still work."
           ]
         }
       ]
@@ -259,16 +259,16 @@
       "name": "DIM Multi Assign",
       "source": "14_DIM_Multi_Assign",
       "order": 14,
-      "version": "1.5.0",
+      "version": "2.0.0",
       "category": "Render",
       "description": "Pick a material from the scene and assign it to the selected geometry in one step.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.5.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: the list and Assign button sit on the DIM Tools toolbar, English text, orange hover, clean uninstall."
           ]
         }
       ]
@@ -278,16 +278,16 @@
       "name": "DIM Drop To Surface",
       "source": "15_DIM_Drop_To_Surface",
       "order": 15,
-      "version": "1.0.0",
+      "version": "2.0.0",
       "category": "Modeling",
       "description": "Drops the selected objects straight down in world Z until they rest on the surface below.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.0.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: button on the DIM Tools toolbar, English messages, clean uninstall."
           ]
         }
       ]
@@ -297,16 +297,16 @@
       "name": "DIM Connect Multi Side By Side",
       "source": "16_DIM_Connect_Multi_Side_By_Side",
       "order": 16,
-      "version": "1.0.0",
+      "version": "2.0.0",
       "category": "Modeling",
       "description": "Connects the side edges of a strip of faces, previewing the connections before applying them.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.0.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: button on the DIM Tools toolbar, English window in the DIM style, clean uninstall."
           ]
         }
       ]
@@ -316,16 +316,16 @@
       "name": "DIM Reference Rotation Z",
       "source": "17_DIM_Reference_Rotation_Z",
       "order": 17,
-      "version": "1.0.0",
+      "version": "2.0.0",
       "category": "Modeling",
       "description": "Reference rotation with the Z axis fixed: rotates the selection around Z to match a picked direction.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.0.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: button on the DIM Tools toolbar, clearer prompts, one undo step, clean uninstall."
           ]
         }
       ]
@@ -335,16 +335,16 @@
       "name": "DIM Align By Points",
       "source": "18_DIM_Align_By_Points",
       "order": 18,
-      "version": "1.0.0",
+      "version": "2.0.0",
       "category": "Modeling",
       "description": "Aligns and scales an object by two points picked on it and two matching points on the target.",
       "draft": true,
       "changelog": [
         {
-          "version": "1.0.0",
+          "version": "2.0.0",
           "date": "2026-12-17",
           "notes": [
-            "First release on DIM Hub."
+            "Joins the DIM Tools suite: button on the DIM Tools toolbar, English window in the DIM style, clean uninstall."
           ]
         }
       ]
