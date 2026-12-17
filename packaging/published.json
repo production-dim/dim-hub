@@ -36,7 +36,47 @@
     "fingerprint": "0b2f81a014515236390d53a1a8537d0c6d8a312bf312cfa3a1543259a6b069d3"
   },
   "__runtime__": {
-    "version": "1.0.10",
-    "fingerprint": "00602a37ebc4fd46afa4e633c017afe4e594509f2227415458bc5d6e7f677f18"
+    "version": "1.1.0",
+    "fingerprint": "23c13be54e9af9885d1260e13019d582fe37df6b20219e5763e99a52c71ff501"
+  },
+  "dim_auto_collect": {
+    "version": "2.0.0",
+    "fingerprint": "8c30714c87f8d8268d8f4af5d3c91c4875f6ba312076b4c46d4194e595c6ef9e"
+  },
+  "dim_slope_between_points": {
+    "version": "1.7.0",
+    "fingerprint": "78bb361a0f1b5a6bec7de46b6ee92c1d418aeabff00699a6e0a2073bf23b2da4"
+  },
+  "dim_corona_bitmap_drop": {
+    "version": "1.3.0",
+    "fingerprint": "b37ed1ecb3dd9d3ac9f5bfb9a6806dc9002098eb8d9c51d075829ff24c6082b5"
+  },
+  "dim_connect_multi": {
+    "version": "1.1.0",
+    "fingerprint": "e12c5b98aac8e3af948501cf74cff1b5f1598dc776b93b0d82bacf35778f757f"
+  },
+  "dim_slate_copy_paste": {
+    "version": "1.1.0",
+    "fingerprint": "8aa02168e4c0daefc1e88f69577b9748548ed739ae8cbd1340764619d0e12696"
+  },
+  "dim_multi_assign": {
+    "version": "1.5.0",
+    "fingerprint": "7124982a3b79291ef3f787647ab7f8926a7a62126bbda222d7a5ad77ca60abfb"
+  },
+  "dim_drop_to_surface": {
+    "version": "1.0.0",
+    "fingerprint": "18fab584d28ff51ed658a26c9c4a840f189e2120143e730b849c9435cf849b77"
+  },
+  "dim_connect_multi_side_by_side": {
+    "version": "1.0.0",
+    "fingerprint": "f4fda629b66f32b79702c2ca5b84444728cb4cd2145d663af1cc96b41662ab34"
+  },
+  "dim_reference_rotation_z": {
+    "version": "1.0.0",
+    "fingerprint": "7dd88316a04d5732178fbcf835502b5de76a0dd6cac618898373ad289651ff08"
+  },
+  "dim_align_by_points": {
+    "version": "1.0.0",
+    "fingerprint": "d057f2953deece4d3773e04f1ac2ce071f40016eae583174c23e2a206272096a"
   }
 }
