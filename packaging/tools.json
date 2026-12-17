@@ -15,7 +15,6 @@
       "version": "2.0.0",
       "category": "Organization",
       "description": "Always active: when 3ds Max closes it offers to collect the scene assets into the project's 00.MAPS folder.",
-      "draft": true,
       "changelog": [
         {
           "version": "2.0.0",
