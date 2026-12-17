@@ -140,6 +140,11 @@ def run_gui():
          "accent": "#f2a93c", "accent_light": "#ffbe55", "fill": "#241b0d", "danger": "#ef6a5f"}
     version = payload_version()
 
+    try:  # crisp text on scaled displays (125%, 150%) instead of a stretched bitmap
+        import ctypes
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
     root = tk.Tk()
     root.title("{} Setup {}".format(APP, version))
     root.configure(bg=C["bg"])
@@ -173,11 +178,22 @@ def run_gui():
         tk.Checkbutton(row, text=t.label, variable=var, font=("Segoe UI", 11), fg=C["text"], bg=C["panel"],
                        activebackground=C["panel"], activeforeground=C["accent_light"], selectcolor=C["fill"],
                        highlightthickness=0, bd=0).pack(side="left")
-        tk.Label(row, text=status, font=("Segoe UI", 9), fg=C["dim"], bg=C["panel"]).pack(side="right")
-        checks.append((t, var))
+        state = tk.Label(row, text=status, font=("Segoe UI", 9), fg=C["dim"], bg=C["panel"])
+        state.pack(side="right")
+        checks.append((t, var, state))
 
-    status = tk.Label(root, text="", font=font, fg=C["accent_light"], bg=C["bg"], wraplength=460, justify="left")
-    status.pack(anchor="w", padx=24, pady=(12, 0))
+    def refresh_states():
+        for t, _v, lab in checks:
+            cur = t.installed_version()
+            lab.config(text="installed {}".format(cur) if cur else "not installed",
+                       fg=C["accent_light"] if cur else C["dim"])
+
+    # Buttons are packed at the bottom FIRST, so a longer status text can never push them out.
+    bar = tk.Frame(root, bg=C["bg"])
+    bar.pack(side="bottom", fill="x", padx=24, pady=20)
+
+    status = tk.Label(root, text="", font=font, fg=C["accent_light"], bg=C["bg"], wraplength=470, justify="left", anchor="nw")
+    status.pack(fill="x", anchor="w", padx=24, pady=(12, 0))
     if max_running():
         status.config(text="3ds Max is open. You can install now; DIM Hub starts the next time you open 3ds Max.")
 
@@ -189,7 +205,7 @@ def run_gui():
         root.update_idletasks()
 
     def chosen():
-        return [t for t, v in checks if v.get()]
+        return [t for t, v, _lab in checks if v.get()]
 
     def do_install():
         sel = chosen()
@@ -202,6 +218,8 @@ def run_gui():
         except Exception as exc:  # noqa: BLE001
             messagebox.showerror(APP, "Installation failed:\n{}".format(exc))
             return
+        finally:
+            refresh_states()
         log("Done. Start 3ds Max: the DIM Hub Manager opens and you can install tools from Discover.")
         set_button(btn_install, "Close", root.destroy)
 
@@ -216,6 +234,7 @@ def run_gui():
         del lines[:]
         for t in sel:
             uninstall(t, log)
+        refresh_states()
 
     def button(parent, text, cmd, fg, border, fill):
         b = tk.Label(parent, text=text, font=("Segoe UI", 11, "bold"), fg=fg, bg=fill, padx=20, pady=7, cursor="hand2",
@@ -228,8 +247,6 @@ def run_gui():
         b.configure(text=text)
         b.cmd = cmd
 
-    bar = tk.Frame(root, bg=C["bg"])
-    bar.pack(fill="x", padx=24, pady=20)
     btn_install = button(bar, "Install", do_install, C["accent_light"], C["accent"], C["fill"])
     btn_install.pack(side="right")
     if targets:
@@ -237,9 +254,26 @@ def run_gui():
     else:
         set_button(btn_install, "Close", root.destroy)
 
+    # Position only (no fixed size), so the window grows with the status text.
+    root.minsize(520, 0)
     root.update_idletasks()
     w, h = max(520, root.winfo_reqwidth()), root.winfo_reqheight()
-    root.geometry("{}x{}+{}+{}".format(w, h, (root.winfo_screenwidth() - w) // 2, (root.winfo_screenheight() - h) // 3))
+    root.geometry("+{}+{}".format((root.winfo_screenwidth() - w) // 2, (root.winfo_screenheight() - h) // 3))
+    if os.environ.get("DIMHUB_SETUP_SELFTEST") == "install" and targets:
+        # Build-time window test: install, then report whether the buttons fit, and close.
+        def report():
+            root.update_idletasks()
+            report_path = os.environ.get("DIMHUB_SETUP_REPORT")
+            if report_path:
+                with open(report_path, "w") as fh:
+                    fh.write("window_h={} bar_bottom={} buttons={} status={!r} rows={}\n".format(
+                        root.winfo_height(), bar.winfo_y() + bar.winfo_height(),
+                        [c.cget("text") for c in bar.winfo_children()], status.cget("text"),
+                        [lab.cget("text") for _t, _v, lab in checks]))
+            root.destroy()
+
+        root.after(800, do_install)
+        root.after(2500, report)
     root.mainloop()
     return 0
 

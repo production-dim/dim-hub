@@ -232,7 +232,8 @@ def tool_fingerprint(tool):
 
 def runtime_fingerprint():
     files = [f for f in sorted((RUNTIME_SRC / "dimhub").rglob("*.py")) if "__pycache__" not in f.parts and f != VERSION_FILE]
-    files += sorted(INSTALLER_SRC.iterdir())
+    # setup_app.py only affects the .exe, not what runs inside 3ds Max: no runtime bump for it.
+    files += sorted(f for f in INSTALLER_SRC.iterdir() if f.name != "setup_app.py")
     return fingerprint(files)
 
 
