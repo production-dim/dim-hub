@@ -111,6 +111,14 @@ snap(mgr, "02b_discover_capture", (1120, 810))
 mgr.category._pick(None)
 mgr.select_tab("updates")
 snap(mgr, "03_updates", (1120, 810))
+# Fake a newer DIM Hub in the catalog to show the update banner in the tab row.
+_rt = dict(hub.catalog.get("runtime") or {})
+hub.catalog["runtime"] = dict(_rt, version="9.9.9", url="file:///none")
+mgr.select_tab("discover")
+assert mgr.banner.isVisibleTo(mgr), "update banner hidden"
+snap(mgr, "03b_runtime_update_banner", (1120, 810))
+hub.catalog["runtime"] = _rt
+mgr.select_tab("updates")
 mgr.search.setText("zzz")
 snap(mgr, "04_no_match", (1120, 810))
 mgr.search.setText("")

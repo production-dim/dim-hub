@@ -125,6 +125,23 @@ class ManagerWindow(QtWidgets.QDialog):
             tl.addWidget(b)
             self.tab_buttons[key] = b
         tl.addStretch(1)
+
+        # runtime-update banner: in the tab row, right of the tabs (shown only when needed)
+        self.banner = QtWidgets.QFrame()
+        self.banner.setObjectName("banner")
+        bl = QtWidgets.QHBoxLayout(self.banner)
+        bl.setContentsMargins(12, 4, 4, 4)
+        bl.setSpacing(10)
+        self.banner_text = QtWidgets.QLabel()
+        self.banner_text.setObjectName("bannerText")
+        bl.addWidget(self.banner_text)
+        self.banner_btn = QtWidgets.QPushButton("Update DIM Hub")
+        self.banner_btn.setObjectName("primaryButton")
+        self.banner_btn.setCursor(Qt.PointingHandCursor)
+        self.banner_btn.clicked.connect(lambda: self.hub.update_runtime())
+        bl.addWidget(self.banner_btn)
+        tl.addWidget(self.banner, 0, Qt.AlignVCenter)
+        tl.addSpacing(18)
         root.addWidget(tabbar)
 
         # filters
@@ -163,23 +180,6 @@ class ManagerWindow(QtWidgets.QDialog):
         self.category.changed.connect(self.refresh_view)
         cl.addWidget(self.category)
         root.addWidget(cbar)
-
-        # runtime-update banner
-        self.banner = QtWidgets.QFrame()
-        self.banner.setObjectName("banner")
-        bl = QtWidgets.QHBoxLayout(self.banner)
-        bl.setContentsMargins(14, 8, 8, 8)
-        self.banner_text = QtWidgets.QLabel()
-        self.banner_text.setObjectName("bannerText")
-        bl.addWidget(self.banner_text, 1)
-        self.banner_btn = QtWidgets.QPushButton("Update DIM Hub")
-        self.banner_btn.setObjectName("primaryButton")
-        self.banner_btn.clicked.connect(lambda: self.hub.update_runtime())
-        bl.addWidget(self.banner_btn)
-        wrap = QtWidgets.QHBoxLayout()
-        wrap.setContentsMargins(18, 12, 18, 0)
-        wrap.addWidget(self.banner)
-        root.addLayout(wrap)
 
         # cards
         self.scroll = QtWidgets.QScrollArea()
@@ -309,7 +309,8 @@ class ManagerWindow(QtWidgets.QDialog):
         rt_update = self.hub.runtime_update()
         self.banner.setVisible(bool(rt_update) and not self.hub.runtime_staged)
         if rt_update:
-            self.banner_text.setText("DIM Hub {} is available (you have {}).".format(rt_update["version"], RUNTIME_VERSION))
+            self.banner_text.setText("DIM Hub {} is available".format(rt_update["version"]))
+            self.banner_text.setToolTip("You have DIM Hub {}.".format(RUNTIME_VERSION))
 
         clear_layout(self.flow)
         clear_layout(self.empty_layout)
