@@ -24,9 +24,24 @@ def main_window():
         return None
 
 
+_DIRS = {}
+
+
 def max_dir(name):
-    """getDir #<name> as a str (userScripts, userMacros, userIcons, temp...)."""
-    return str(rt.getDir(rt.Name(name)))
+    """getDir #<name> as a str (userScripts, userMacros, userIcons, temp...).
+
+    Cached: pymxs must only be called on 3ds Max's main thread (from a worker
+    thread it blocks forever), and background jobs need these paths too.
+    warm_dirs() fills the cache on the main thread at startup."""
+    if name not in _DIRS:
+        _DIRS[name] = str(rt.getDir(rt.Name(name)))
+    return _DIRS[name]
+
+
+def warm_dirs():
+    if IN_MAX:
+        for name in ("userScripts", "userMacros", "userIcons"):
+            max_dir(name)
 
 
 def max_version_label():

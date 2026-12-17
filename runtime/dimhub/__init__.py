@@ -23,6 +23,7 @@ _manager = None
 def get_hub():
     global _hub
     if _hub is None:
+        host.warm_dirs()  # main thread: background jobs then never touch pymxs
         from .hub import Hub
         _hub = Hub()
     return _hub

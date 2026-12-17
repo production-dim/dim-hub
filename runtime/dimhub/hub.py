@@ -33,6 +33,8 @@ class _Job(object):
         self.fn = fn
         self.callback = callback
         self.done = False
+        self.started = time.time()
+        self.warned = False
         self.result = None
         self.error = None
 
@@ -47,6 +49,10 @@ class _Job(object):
 
 def _poll():
     time.sleep(YIELD_S)  # hand the GIL to the worker threads
+    for job in _JOBS:
+        if not job.done and not job.warned and time.time() - job.started > 60:
+            job.warned = True
+            log.info("Background job still running after 60 s: {}".format(getattr(job.fn, "__name__", job.fn)))
     for job in [j for j in _JOBS if j.done]:
         _JOBS.remove(job)
         if job.callback:
