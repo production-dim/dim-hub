@@ -3,7 +3,8 @@
   "author": "DIM Studio",
   "_local_only_comment": "dim_tools folders listed here stay on this PC: never added to DIM Hub or published.",
   "local_only": [
-    "DIM_AutoCollect"
+    "DIM_AutoCollect",
+    "SM_Renamer"
   ],
   "tools": [
     {
@@ -81,23 +82,6 @@
       "version": "1.0.0",
       "category": "Organization",
       "description": "Renames the selection to the standard SM_ category names with automatic numbering.",
-      "changelog": [
-        {
-          "version": "1.0.0",
-          "date": "2026-12-17",
-          "notes": [
-            "First release on DIM Hub."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "sm_renamer",
-      "name": "SM Renamer",
-      "source": "SM_Renamer",
-      "version": "1.0.0",
-      "category": "Organization",
-      "description": "Earlier SM_ renamer: one object gets the base name, several get _001, _002 and so on.",
       "changelog": [
         {
           "version": "1.0.0",
