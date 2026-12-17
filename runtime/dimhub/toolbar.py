@@ -59,7 +59,8 @@ def build(hub, parent=None):
     hub_btn.setText("DIM Hub ({})".format(pending) if pending else "DIM Hub")
     if pending:
         hub_btn.setObjectName("hubButtonAlert")
-    hub_btn.setToolButtonStyle(style)
+    # The hub button always shows its name (and update count), whatever the tool buttons use.
+    hub_btn.setToolButtonStyle(Qt.ToolButtonTextUnderIcon if size_key == "large" else Qt.ToolButtonTextBesideIcon)
     from . import open_manager
     hub_btn.clicked.connect(lambda: open_manager())
     bar.addWidget(hub_btn)
