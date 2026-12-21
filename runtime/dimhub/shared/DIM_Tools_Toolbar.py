@@ -1,5 +1,7 @@
 # DIM_Tools_Toolbar.py
 # DIM Studio - DIM Tools suite - shared "DIM Tools" toolbar
+# Version 1.3.1 (2026-12-18): the icon of an on/off button changes right after a click
+# Version 1.3.0 (2026-12-18): right click ("right_click" in toolbar_entry.json)
 # Version 1.2.0 (2026-12-17): on/off buttons ("toggle" in toolbar_entry.json)
 # Version 1.1.0 (2026-12-17): buttons always show icon and name
 #
@@ -14,6 +16,9 @@
 #   toggle     MAXScript expression that returns true while the tool is ON; the button
 #              shows that state (pressed = ON) and follows it when changed elsewhere
 #   icon_on / icon_off   icons for the two states of a toggle button
+#   right_click    MAXScript expression run on right click (for example, open the settings).
+#              The 3ds Max toolbar menu is not shown on that button. Without this key the
+#              button keeps the normal right click
 #   widget_module  sys.modules name of a tool that owns a widget for the bar (for example a
 #              list + button): its .manager.action (a QWidgetAction) is placed at the
 #              tool's NN position instead of a plain button
@@ -34,7 +39,7 @@ except ImportError:
 import qtmax
 from pymxs import runtime as rt
 
-TOOLBAR_VERSION = "1.2.0"
+TOOLBAR_VERSION = "1.3.1"
 TOOLBAR_NAME = "DIMToolsToolbar"
 TOOLBAR_TITLE = "DIM Tools"
 STATE_KEY = "dim_tools_toolbar_state"
@@ -98,7 +103,8 @@ def _icon(entry, key):
 
 def _show_state(entry, action):
     on = _is_on(entry)
-    if action.isChecked() != on or not hasattr(action, "_dim_state"):
+    # A click already changes isChecked() by itself, so the icon is compared on its own.
+    if action.isChecked() != on or getattr(action, "_dim_state", None) != on:
         action.setChecked(on)
         icon = _icon(entry, "icon_on" if on else "icon_off")
         if icon is not None:
@@ -123,6 +129,35 @@ def _run_macro(entry, action):
         print("[DIM Tools toolbar] %s: %s" % (entry.get("macro"), exc))
     if entry.get("toggle"):
         _show_state(entry, action)
+
+
+class _RightClick(QtCore.QObject):
+    """Runs the "right_click" expression of one button and keeps the click from
+    reaching 3ds Max, so its own toolbar menu does not open as well."""
+
+    def __init__(self, button, entry):
+        super().__init__(button)
+        self.entry = entry
+        button.installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        kind = event.type()
+        if kind == QtCore.QEvent.ContextMenu:
+            event.accept()
+            # After this event is finished: the expression may open a window.
+            QtCore.QTimer.singleShot(0, self.run)
+            return True
+        if kind in (QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease,
+                    QtCore.QEvent.MouseButtonDblClick) and event.button() == QtCore.Qt.RightButton:
+            event.accept()
+            return True
+        return False
+
+    def run(self):
+        try:
+            rt.execute(self.entry["right_click"])
+        except Exception as exc:
+            print("[DIM Tools toolbar] %s (right click): %s" % (self.entry.get("macro"), exc))
 
 
 def refresh():
@@ -161,10 +196,18 @@ def refresh():
             _state.toggles[entry["macro"]] = (entry, action)
         action.triggered.connect(lambda checked=False, e=entry, a=action: _run_macro(e, a))
         bar.addAction(action)
+        if entry.get("right_click"):
+            button = bar.widgetForAction(action)
+            if button is not None:
+                _RightClick(button, entry)  # owned by the button
         _state.actions[entry["macro"]] = action
     bar.setVisible(bool(_state.actions))
     timer = getattr(_state, "timer", None)
-    if _state.toggles and timer is None:
+    if timer is not None:  # it may belong to an older version of this file
+        timer.stop()
+        timer.deleteLater()
+        _state.timer = None
+    if _state.toggles:
         timer = QtCore.QTimer(QtWidgets.QApplication.instance())
         timer.setInterval(1500)
         timer.timeout.connect(_sync_toggles)

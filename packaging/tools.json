@@ -82,24 +82,6 @@
       ]
     },
     {
-      "id": "geometry_renamer",
-      "name": "Geometry Renamer",
-      "source": "05_DIM_Geometry_Renamer",
-      "order": 5,
-      "version": "1.0.0",
-      "category": "Organization",
-      "description": "Renames the selection to the standard SM_ category names with automatic numbering.",
-      "changelog": [
-        {
-          "version": "1.0.0",
-          "date": "2026-12-17",
-          "notes": [
-            "First release on DIM Hub."
-          ]
-        }
-      ]
-    },
-    {
       "id": "scn_layer_organizer",
       "name": "SCN Layer Organizer",
       "source": "06_DIM_SCN_Layer_Organizer",
@@ -345,6 +327,132 @@
           "date": "2026-12-17",
           "notes": [
             "Joins the DIM Tools suite: button on the DIM Tools toolbar, English window in the DIM style, clean uninstall."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_composition_guides",
+      "name": "DIM Composition Guides",
+      "source": "19_DIM_Composition_Guides",
+      "order": 19,
+      "version": "1.0.5",
+      "category": "Render",
+      "description": "Composition guides in the viewport, with render aspect ratio and camera lens. Click: on or off. Right-click: settings.",
+      "changelog": [
+        {
+          "version": "1.0.5",
+          "date": "2026-12-21",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_prune_scene",
+      "name": "DIM Prune Scene",
+      "source": "20_DIM_Prune_Scene",
+      "order": 20,
+      "version": "1.0.2",
+      "category": "Organization",
+      "description": "Third-party, by 3DGROUND (MastaMan). Cleans the scene and removes scripted viruses.",
+      "changelog": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-21",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_relink_bitmaps",
+      "name": "DIM Relink Bitmaps",
+      "source": "21_DIM_Relink_Bitmaps",
+      "order": 21,
+      "version": "1.0.2",
+      "category": "Organization",
+      "description": "Lists the missing files of the scene, finds them in your folders and relinks them.",
+      "changelog": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-21",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_floor_tools",
+      "name": "DIM Floor Tools",
+      "source": "22_DIM_Floor_Tools",
+      "order": 22,
+      "version": "1.0.1",
+      "category": "Modeling",
+      "description": "Creates one floor per flat surface with the FloorGenerator plug-in, and aligns, rotates, mirrors and shares them.",
+      "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-21",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_show_textures",
+      "name": "DIM Show Textures",
+      "source": "23_DIM_Show_Textures",
+      "order": 23,
+      "version": "1.0.0",
+      "category": "Render",
+      "description": "Shows or hides the material textures in the viewport, for the selected objects or the whole scene.",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-21",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_cam_explorer",
+      "name": "DIM Cam Explorer",
+      "source": "24_DIM_Cam_Explorer",
+      "order": 24,
+      "version": "1.0.2",
+      "category": "Render",
+      "description": "Shows all the cameras as thumbnails, with lens, tilt and shift, exposure, depth of field, motion blur, tone mapping, clipping and image resolution in one panel.",
+      "changelog": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-21",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_foliage_tint",
+      "name": "DIM Foliage Tint",
+      "source": "25_DIM_Foliage_Tint",
+      "order": 25,
+      "version": "1.0.1",
+      "category": "Render",
+      "description": "Changes the color of the leaves of the selected plants, live, in Corona and V-Ray.",
+      "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-21",
+          "notes": [
+            "First release on DIM Hub."
           ]
         }
       ]
