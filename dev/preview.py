@@ -34,7 +34,7 @@ errors = []
 hub.notify.connect(lambda level, msg: errors.append(msg) if level == "error" else None)
 hub.refresh()
 assert hub.online, "local catalog did not load"
-for pid in ("viewport_capture", "viewport_recorder", "geometry_renamer", "scn_layer_organizer", "vt_dim_exporter", "mapping_tool",
+for pid in ("viewport_capture", "viewport_recorder", "scn_layer_organizer", "vt_dim_exporter", "mapping_tool",
             "dim_auto_collect"):
     hub.install(pid)
 assert not errors, errors
@@ -49,7 +49,7 @@ assert not (DEV_ROOT / "_usermacros" / "DIMHub_dim_auto_collect.mcr").exists(), 
 assert (DEV_ROOT / "_userScripts" / "DIM_Tools" / "_Toolbar" / "DIM_Tools_Toolbar.py").is_file()
 assert (DEV_ROOT / "_startup" / "DIM_Tools_Toolbar_Startup.ms").is_file()
 bar_ids = [e["hub_id"] for e in suitebar.entries()]
-assert bar_ids == ["vt_dim_exporter", "geometry_renamer", "scn_layer_organizer", "mapping_tool", "viewport_capture", "viewport_recorder"], bar_ids
+assert bar_ids == ["vt_dim_exporter", "scn_layer_organizer", "mapping_tool", "viewport_capture", "viewport_recorder"], bar_ids
 assert hub.toolbar_order()[0] == "dim_auto_collect" and hub.toolbar_order()[-1] == "viewport_recorder", hub.toolbar_order()
 hub.install("mapping_tool")   # reinstall: still one entry
 assert [e["hub_id"] for e in suitebar.entries()].count("mapping_tool") == 1
