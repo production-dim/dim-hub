@@ -104,7 +104,19 @@
     "fingerprint": "e14bd6a5d7eae454313e70dd025a8afe5686213bd0fb00e51539c8a1fc1ca799"
   },
   "dim_foliage_tint": {
-    "version": "1.0.1",
-    "fingerprint": "b01c19c94dcf178190fcb9d2b5ae296505b4bb6a38cf8c9b3d55ce62a823a794"
+    "version": "1.0.2",
+    "fingerprint": "e6da41bc0cb16836d3e7496a5ec3d14807ec2ac0acccb867e9eb120756fc9eda"
+  },
+  "dim_populate_terrain": {
+    "version": "1.1.0",
+    "fingerprint": "3752e2a9ffa3a1b0bc3e69c1f6e1656491be1a2f206a6ae33ef014c99b6c8e9a"
+  },
+  "dim_bitmap_tracking": {
+    "version": "1.1.0",
+    "fingerprint": "679d5c8dca03ef9c595f4f3bb05b79f0b00b0e09de4ca373ceeae7d854624957"
+  },
+  "dim_remove_material": {
+    "version": "1.0.0",
+    "fingerprint": "99cb4ab7c313ca1fdc7e1ce049a0405292e45790a192c0899237b6eb6c5cc0e1"
   }
 }

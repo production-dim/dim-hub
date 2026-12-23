@@ -435,13 +435,74 @@
       "name": "DIM Foliage Tint",
       "source": "25_DIM_Foliage_Tint",
       "order": 25,
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Render",
       "description": "Changes the color of the leaves of the selected plants, live, in Corona and V-Ray.",
       "changelog": [
         {
+          "version": "1.0.2",
+          "date": "2026-12-23",
+          "notes": [
+            "Smoother sliders: the viewport redraws once, on release. New \"Update while dragging\" option."
+          ]
+        },
+        {
           "version": "1.0.1",
           "date": "2026-12-21",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_populate_terrain",
+      "name": "DIM Populate Terrain",
+      "source": "26_DIM_Populate_Terrain",
+      "order": 26,
+      "version": "1.1.0",
+      "category": "Modeling",
+      "description": "Builds a clean quad-grid terrain as an Edit Poly modifier on the selected geometry, or from contour splines and points.",
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-23",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_bitmap_tracking",
+      "name": "DIM Bitmap Tracking",
+      "source": "27_DIM_Bitmap_Tracking",
+      "order": 27,
+      "version": "1.1.0",
+      "category": "Organization",
+      "description": "Lists every bitmap of the scene with its status, resolution and size; resizes, converts, crops and relinks them from a right-click menu.",
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-23",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_remove_material",
+      "name": "DIM Remove Material",
+      "source": "28_DIM_Remove_Material",
+      "order": 28,
+      "version": "1.0.0",
+      "category": "Materials",
+      "description": "Removes the materials and/or the UVW mapping of the selected objects, like the built-in UVW Remove utility.",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-23",
           "notes": [
             "First release on DIM Hub."
           ]
