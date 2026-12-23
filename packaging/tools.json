@@ -13,10 +13,17 @@
       "name": "DIM Auto Collect",
       "source": "00_DIM_Auto_Collect",
       "order": 0,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Organization",
       "description": "Always active: when 3ds Max closes it offers to collect the scene assets into the project's 00.MAPS folder.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -165,10 +172,17 @@
       "name": "DIM Slope Between Points",
       "source": "10_DIM_Slope_Between_Points",
       "order": 10,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Modeling",
       "description": "Sets the slope between two reference points directly in the active Edit Poly.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -183,10 +197,17 @@
       "name": "DIM Corona Bitmap Drop",
       "source": "11_DIM_Corona_Bitmap_Drop",
       "order": 11,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Render",
       "description": "Drag images from Explorer into the Slate Material Editor to create one CoronaBitmap per file.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -201,10 +222,17 @@
       "name": "DIM Connect Multi",
       "source": "12_DIM_Connect_Multi",
       "order": 12,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Modeling",
       "description": "Connects a saved vertex A to many vertices at once by splitting the existing faces.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -219,10 +247,17 @@
       "name": "DIM Slate Copy Paste",
       "source": "13_DIM_Slate_Copy_Paste",
       "order": 13,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Organization",
       "description": "Copy and paste Slate Material Editor nodes with Ctrl+C / Ctrl+V between 3ds Max sessions.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -237,10 +272,17 @@
       "name": "DIM Multi Assign",
       "source": "14_DIM_Multi_Assign",
       "order": 14,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Render",
       "description": "Pick a material from the scene and assign it to the selected geometry in one step.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -255,10 +297,17 @@
       "name": "DIM Drop To Surface",
       "source": "15_DIM_Drop_To_Surface",
       "order": 15,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Modeling",
       "description": "Drops the selected objects straight down in world Z until they rest on the surface below.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -273,10 +322,17 @@
       "name": "DIM Connect Multi Side By Side",
       "source": "16_DIM_Connect_Multi_Side_By_Side",
       "order": 16,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Modeling",
       "description": "Connects the side edges of a strip of faces, previewing the connections before applying them.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -291,10 +347,17 @@
       "name": "DIM Reference Rotation Z",
       "source": "17_DIM_Reference_Rotation_Z",
       "order": 17,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Modeling",
       "description": "Reference rotation with the Z axis fixed: rotates the selection around Z to match a picked direction.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -309,10 +372,17 @@
       "name": "DIM Align By Points",
       "source": "18_DIM_Align_By_Points",
       "order": 18,
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Modeling",
       "description": "Aligns and scales an object by two points picked on it and two matching points on the target.",
       "changelog": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-17",
@@ -327,10 +397,17 @@
       "name": "DIM Composition Guides",
       "source": "19_DIM_Composition_Guides",
       "order": 19,
-      "version": "1.0.5",
+      "version": "1.0.6",
       "category": "Render",
       "description": "Composition guides in the viewport, with render aspect ratio and camera lens. Click: on or off. Right-click: settings.",
       "changelog": [
+        {
+          "version": "1.0.6",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.0.5",
           "date": "2026-12-21",
@@ -345,10 +422,17 @@
       "name": "DIM Prune Scene",
       "source": "20_DIM_Prune_Scene",
       "order": 20,
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "Organization",
       "description": "Third-party, by 3DGROUND (MastaMan). Cleans the scene and removes scripted viruses.",
       "changelog": [
+        {
+          "version": "1.0.3",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.0.2",
           "date": "2026-12-21",
@@ -363,10 +447,17 @@
       "name": "DIM Relink Bitmaps",
       "source": "21_DIM_Relink_Bitmaps",
       "order": 21,
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "Organization",
       "description": "Lists the missing files of the scene, finds them in your folders and relinks them.",
       "changelog": [
+        {
+          "version": "1.0.3",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.0.2",
           "date": "2026-12-21",
@@ -381,10 +472,17 @@
       "name": "DIM Floor Tools",
       "source": "22_DIM_Floor_Tools",
       "order": 22,
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Modeling",
       "description": "Creates one floor per flat surface with the FloorGenerator plug-in, and aligns, rotates, mirrors and shares them.",
       "changelog": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.0.1",
           "date": "2026-12-21",
@@ -399,10 +497,17 @@
       "name": "DIM Show Textures",
       "source": "23_DIM_Show_Textures",
       "order": 23,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Render",
       "description": "Shows or hides the material textures in the viewport, for the selected objects or the whole scene.",
       "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.0.0",
           "date": "2026-12-21",
@@ -417,10 +522,17 @@
       "name": "DIM Cam Explorer",
       "source": "24_DIM_Cam_Explorer",
       "order": 24,
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "Render",
       "description": "Shows all the cameras as thumbnails, with lens, tilt and shift, exposure, depth of field, motion blur, tone mapping, clipping and image resolution in one panel.",
       "changelog": [
+        {
+          "version": "1.0.3",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.0.2",
           "date": "2026-12-21",
@@ -435,10 +547,17 @@
       "name": "DIM Foliage Tint",
       "source": "25_DIM_Foliage_Tint",
       "order": 25,
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "Render",
       "description": "Changes the color of the leaves of the selected plants, live, in Corona and V-Ray.",
       "changelog": [
+        {
+          "version": "1.0.3",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.0.2",
           "date": "2026-12-23",
@@ -460,10 +579,17 @@
       "name": "DIM Populate Terrain",
       "source": "26_DIM_Populate_Terrain",
       "order": 26,
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "Modeling",
       "description": "Builds a clean quad-grid terrain as an Edit Poly modifier on the selected geometry, or from contour splines and points.",
       "changelog": [
+        {
+          "version": "1.1.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.1.0",
           "date": "2026-12-23",
@@ -478,10 +604,17 @@
       "name": "DIM Bitmap Tracking",
       "source": "27_DIM_Bitmap_Tracking",
       "order": 27,
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "Organization",
       "description": "Lists every bitmap of the scene with its status, resolution and size; resizes, converts, crops and relinks them from a right-click menu.",
       "changelog": [
+        {
+          "version": "1.1.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.1.0",
           "date": "2026-12-23",
@@ -496,10 +629,17 @@
       "name": "DIM Remove Material",
       "source": "28_DIM_Remove_Material",
       "order": 28,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Materials",
       "description": "Removes the materials and/or the UVW mapping of the selected objects, like the built-in UVW Remove utility.",
       "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-23",
+          "notes": [
+            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
+          ]
+        },
         {
           "version": "1.0.0",
           "date": "2026-12-23",
