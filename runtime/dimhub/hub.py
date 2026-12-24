@@ -261,6 +261,7 @@ class Hub(QtCore.QObject):
                 log.info("Catalog check: {} tool(s), {}, {} update(s), {} new".format(
                     len(self.catalog_packages()), "online" if self.online else "offline (cached)",
                     len(self.updates()), len(self.new_tools())))
+                self.remove_retired()
             else:
                 log.info("Catalog check failed: {}".format(error))
             self.busy_changed.emit("")
@@ -352,6 +353,23 @@ class Hub(QtCore.QObject):
         else:
             self.notify.emit("info", "{} removed.".format(name))
         return True
+
+    def remove_retired(self):
+        """Clean up tools that were taken off DIM Hub but are still installed here."""
+        available = self.catalog_packages()
+        removed = []
+        for item in self.catalog.get("retired") or []:
+            try:
+                if item.get("id") not in available and installer.remove_retired(item):
+                    self._tool_globals.pop(item["id"], None)
+                    removed.append(item.get("name", item["id"]))
+            except Exception:  # noqa: BLE001
+                log.error("Could not remove a retired tool")
+        if removed:
+            self.registry = installer.load_registry()
+            suitebar.refresh()
+            self.notify.emit("info", "No longer on DIM Hub, removed: {}.".format(", ".join(removed)))
+        return removed
 
     def update_runtime(self, callback=None, _retried=False):
         info = self.runtime_update()

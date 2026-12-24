@@ -14,6 +14,7 @@ Package kinds (manifest "kind", default "python"):
 import datetime
 import json
 import os
+import re
 import shutil
 import zipfile
 
@@ -163,6 +164,44 @@ def uninstall(pkg_id):
     save_registry(reg)
     log.info("Removed " + pkg_id)
     return result
+
+
+def remove_retired(item):
+    """Remove what is left of a tool that was taken off DIM Hub ("retired" in the catalog),
+    without questions: its button, macro, icons, folder and DIM Hub's copy. Only DIM's own
+    files: a third-party program the tool opened stays. Returns True if there was something.
+
+    item: id, name and, for an installer-kind tool, install_dir (its folder in DIM_Tools)."""
+    pkg_id, folder = str(item.get("id") or ""), str(item.get("install_dir") or "")
+    if not re.match(r"^\w+$", pkg_id) or (folder and not re.match(r"^\w+$", folder)):
+        return False   # the names become paths
+    tool_dir = os.path.join(suitebar.suite_dir(), folder) if folder else ""
+    installed = bool(tool_dir) and os.path.isdir(tool_dir)
+    if not installed and pkg_id not in load_registry() and pkg_id not in suitebar.hub_entry_ids():
+        return False
+    if installed:
+        files = [os.path.join(paths.user_macros_dir(), folder + end) for end in (".mcr", ".mcr.previous")]
+        if host.IN_MAX:
+            files += [os.path.join(host.max_dir("userIcons"), "{}_{}.bmp".format(folder, end))
+                      for end in ("16i", "16a", "24i", "24a")]
+        for path in files:
+            try:
+                if os.path.isfile(path):
+                    os.remove(path)
+            except OSError as exc:
+                log.warn("Could not remove {}: {}".format(path, exc))
+        shutil.rmtree(tool_dir, ignore_errors=True)
+        if os.path.isfile(os.path.join(tool_dir, "toolbar_entry.json")):
+            log.warn("Could not remove " + tool_dir)
+            return False
+    macros.remove_package_macro(pkg_id)
+    suitebar.remove_entry(pkg_id)
+    shutil.rmtree(paths.package_dir(pkg_id), ignore_errors=True)
+    reg = load_registry()
+    if reg.pop(pkg_id, None) is not None:
+        save_registry(reg)
+    log.info("Removed retired tool " + pkg_id)
+    return True
 
 
 def icon_path(pkg_id, entry):

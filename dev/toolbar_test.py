@@ -105,6 +105,9 @@ if len(sys.argv) > 1:   # path of a 1.x DIM_Tools_Toolbar.py
 # 2. The new module with the old entries, then with the updated tools.
 runpy.run_path(str(NEW))
 check(cfg, "old entries")
+if len(sys.argv) > 1:   # the old bar is in the middle: the new ones go around it, even without DIM Hub
+    spots = [(b[0].y(), b[0].x()) for b in bars().values()]
+    assert list(bars()) == ["Utilities", "Modeling", "Materials", "Camera"] and spots == sorted(spots), spots
 for t in cfg:
     install(t)
 for _ in range(2):

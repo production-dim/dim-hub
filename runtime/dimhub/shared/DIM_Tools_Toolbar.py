@@ -1,5 +1,7 @@
 # DIM_Tools_Toolbar.py
 # DIM Studio - DIM Tools suite - shared DIM Tools toolbars
+# Version 2.0.1 (2026-12-24): bar order Utilities, Modeling, Materials, Camera; a new bar goes to
+#   its place between the others
 # Version 2.0.0 (2026-12-24): one toolbar per category (Utilities, Modeling, Camera, Materials)
 # Version 1.3.1 (2026-12-18): the icon of an on/off button changes right after a click
 # Version 1.3.0 (2026-12-18): right click ("right_click" in toolbar_entry.json)
@@ -44,15 +46,15 @@ except ImportError:
 import qtmax
 from pymxs import runtime as rt
 
-TOOLBAR_VERSION = "2.0.0"
+TOOLBAR_VERSION = "2.0.1"
 # (category, objectName), in the order the bars are placed. Materials keeps the objectName of
 # the single toolbar of 1.x: that bar is reused, and DIM Multi Assign 2.0.1 looks for its
 # list and button there.
 BARS = (
     ("Utilities", "DIMToolsToolbar_Utilities"),
     ("Modeling", "DIMToolsToolbar_Modeling"),
-    ("Camera", "DIMToolsToolbar_Camera"),
     ("Materials", "DIMToolsToolbar"),
+    ("Camera", "DIMToolsToolbar_Camera"),
 )
 # Tools whose toolbar_entry.json has no "bar", by macro. Anything else goes to Utilities.
 DEFAULT_BARS = {
@@ -109,6 +111,25 @@ def bar_of(entry):
     return name
 
 
+def _dock(main, bar, category, bars):
+    """Dock a new bar in its place: before the next category's bar, or after the previous one."""
+    order = [c for c, _name in BARS]
+    docked = [c for c in order if c in bars and not bars[c].isFloating()
+              and main.toolBarArea(bars[c]) != QtCore.Qt.NoToolBarArea]
+    later = [c for c in docked if order.index(c) > order.index(category)]
+    earlier = [c for c in docked if order.index(c) < order.index(category)]
+    if later:
+        main.insertToolBar(bars[later[0]], bar)
+    elif earlier:  # Qt only inserts before: go before the previous bar, then put it back in front
+        previous = bars[earlier[-1]]
+        shown = previous.isVisible()
+        main.insertToolBar(previous, bar)
+        main.insertToolBar(bar, previous)
+        previous.setVisible(shown)
+    else:
+        main.addToolBar(QtCore.Qt.TopToolBarArea, bar)
+
+
 def _toolbars(wanted):
     """{category: QToolBar} of the bars that exist, creating the missing ones in `wanted`."""
     main = qtmax.GetQMaxMainWindow()
@@ -127,7 +148,7 @@ def _toolbars(wanted):
         bar.setObjectName(name)
         bar.setIconSize(model.iconSize() if model else QtCore.QSize(24, 24))
         bar.setToolButtonStyle(model.toolButtonStyle() if model else QtCore.Qt.ToolButtonTextBesideIcon)
-        main.addToolBar(QtCore.Qt.TopToolBarArea, bar)
+        _dock(main, bar, category, bars)
         bars[category] = bar
     return bars
 

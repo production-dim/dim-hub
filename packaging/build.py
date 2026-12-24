@@ -362,7 +362,7 @@ def build_exe():
     print("  setup   -> {} ({} MB)".format(exe.name, round(exe.stat().st_size / 1048576.0, 1)))
 
 
-def write_catalogs(packages, runtime):
+def write_catalogs(packages, runtime, retired=()):
     """catalog.json (GitHub URLs, drafts left out) and catalog.local.json (file:/// URLs to
     dist/, drafts included). Installer-kind tools go in 'installer_packages', which runtimes
     before 1.1 do not read: they never offer a tool they cannot install."""
@@ -384,6 +384,7 @@ def write_catalogs(packages, runtime):
             "runtime": {"version": runtime["version"], "url": base + runtime["asset"], "sha256": runtime["sha256"]},
         }
         cat.update(lists)
+        cat["retired"] = list(retired)   # removed from the workstations by runtime 1.2.1+
         (DIST / name).write_text(json.dumps(cat, indent=2), encoding="utf-8")
 
 
@@ -570,7 +571,7 @@ def main():
     runtime = build_runtime()
     if "--no-exe" not in sys.argv:
         build_exe()
-    write_catalogs(packages, runtime)
+    write_catalogs(packages, runtime, cfg.get("retired", []))
     print("Done -> {}".format(DIST))
 
 

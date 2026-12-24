@@ -56,6 +56,25 @@ assert hub.toolbar_order()[0] == "dim_auto_collect" and hub.toolbar_order()[-1] 
 hub.install("dim_planter_builder")   # reinstall: still one entry
 assert [e["hub_id"] for e in suitebar.entries()].count("dim_planter_builder") == 1
 
+# Tools taken off the Hub: their leftovers go on the next catalog check, other files stay.
+left = DEV_ROOT / "_userScripts" / "DIM_Tools" / "DIM_Prune_Scene"
+left.mkdir(parents=True)
+(left / "toolbar_entry.json").write_text('{"order": 20, "macro": "DIM_Prune_Scene", "label": "DIM Prune Scene"}')
+macro_dir = DEV_ROOT / "_usermacros"
+for name in ("DIM_Prune_Scene.mcr", "PruneScene.mcr"):   # the second one is the author's
+    (macro_dir / name).write_text("--")
+reg = installer.load_registry()
+reg["dim_prune_scene"] = dict(reg["dim_auto_collect"], name="DIM Prune Scene", install_dir="DIM_Prune_Scene", order=20)
+reg["mapping_tool"] = dict(reg["viewport_capture"], name="Mapping Tool", order=7)
+installer.save_registry(reg)
+hub.registry = installer.load_registry()
+before = [e["_folder"] for e in suitebar.entries()]
+hub.refresh()
+assert not left.exists() and not (macro_dir / "DIM_Prune_Scene.mcr").exists() and (macro_dir / "PruneScene.mcr").exists()
+assert not {"dim_prune_scene", "mapping_tool"} & set(hub.registry) and len(hub.registry) == 6, list(hub.registry)
+assert [e["_folder"] for e in suitebar.entries()] == [f for f in before if f != "DIM_Prune_Scene"]
+assert hub.remove_retired() == [] and installer.remove_retired({"id": "x", "install_dir": "../x"}) is False
+
 # Uninstall + reinstall of the installer tool.
 assert hub.uninstall("dim_auto_collect") is False and "dim_auto_collect" in hub.registry   # required: stays
 installer.uninstall("dim_auto_collect")
