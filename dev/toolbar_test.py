@@ -124,6 +124,9 @@ for size, title in (("large", "none"), ("medium", "name")):
     pump()
     main.grab().save(str(SHOTS / "toolbars_{}_{}.png".format(size, title)))
     order = [toolbar._bar] + [b[0] for b in bars().values()]
+    shot = main.grab().toImage()   # same black on every bar
+    base = {shot.pixelColor(b.geometry().right() - 1, b.y() + 1).name() for b in order}
+    assert base == {"#121212"}, base
     spots = [(b.y(), b.x()) for b in order]
     assert spots == sorted(spots) and len(set(y for y, _ in spots)) == 1, (size, spots)
 assert toolbar._neighbours(main, toolbar._bar)["next"] == "", "the category bars are not neighbours to remember"

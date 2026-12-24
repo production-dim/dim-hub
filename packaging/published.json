@@ -1,126 +1,126 @@
 {
   "vt_dim_exporter": {
-    "version": "1.0.2",
-    "fingerprint": "d9da1715c391f9b233fc351f8623470272de3e1f9f7527468603494d4f3c4362"
+    "version": "1.0.3",
+    "fingerprint": "d69a4676312367a3ad4414bd3390fa348b43d64cf37253dcb425990e0a1447fc"
   },
   "dim_geo_optimizer": {
     "version": "1.0.0",
     "fingerprint": "2a9c1b3821d7ff1f5162c2cb3d6ad17424d8e5d7779d65409183f974bed6da91"
   },
   "dim_planter_builder": {
-    "version": "1.0.2",
-    "fingerprint": "1a477b54c0814d24a870e660523102c0ac47d5cdbae270d81d2c9da2e7491bf3"
+    "version": "1.0.3",
+    "fingerprint": "fd5f6ba682ed92d2b40fd112e015296762b4de82d43c9e16462bd1f1cd874f4c"
   },
   "lds_assets_organizer": {
-    "version": "1.0.3",
-    "fingerprint": "4b991aa05479e3b07632f5c53c8c3e5c701b7d930b56c7149c97b1ff5d20460f"
+    "version": "1.0.4",
+    "fingerprint": "0e96fede937ce68b66021c48ac275f4d6e1c062f4fe48976615ebaf34ebd17bf"
   },
   "geometry_renamer": {
     "version": "1.0.0",
     "fingerprint": "4909f727651cece70fa3c023d5dc01b31e50ce5769f54ffed5c8e8c4d2f8a878"
   },
   "scn_layer_organizer": {
-    "version": "1.0.3",
-    "fingerprint": "98f18902ee26fbf79bddf9328155c11a07c400827c7dc671a2547fac8e1b99f8"
+    "version": "1.0.4",
+    "fingerprint": "cea6bea7919befb2a63d69426ead8e22942b4c82c765331a7834f29cc0913cff"
   },
   "mapping_tool": {
     "version": "1.0.0",
     "fingerprint": "adca1fcc6f6f807a8c4af23e2b2fdc1322eda563b1ddefb0667f221a9ee9a140"
   },
   "viewport_capture": {
-    "version": "1.0.4",
-    "fingerprint": "acbe3d2d975dac807f42181736a0113564e3409067cd0aa35fbff2a325cde0e4"
+    "version": "1.0.5",
+    "fingerprint": "447767b25478a9b51f5fea2088ebda1cddc0b97eaef6a97648ade3a72b2dc440"
   },
   "viewport_recorder": {
-    "version": "1.0.3",
-    "fingerprint": "a329d04b938bc0aee81e6c4cfe0a324cc45f2beac3ef9dbf0caba6c7a047ccad"
+    "version": "1.0.4",
+    "fingerprint": "484265e246765b78440be7b6719b67362decd417e381d7f30759a9f8357b42fd"
   },
   "__runtime__": {
     "version": "1.2.1",
     "fingerprint": "31864d7e00e88250ef4375fe1b52233aa48a35608ee70024f8f414ab88f91e8d"
   },
   "dim_auto_collect": {
-    "version": "2.0.3",
-    "fingerprint": "606313d8e73268b8466ce52cffe53190b2389c5e7908295d3c7069ffac24e481"
+    "version": "2.0.4",
+    "fingerprint": "a4ebe34e52766186c748cb2ae6ae3ff70d0865804d1c207eaf721290b1efbe3f"
   },
   "dim_slope_between_points": {
-    "version": "2.0.3",
-    "fingerprint": "a61367e6c618e0f834164839b96e5708490c6dc42fe29cde89d43aa04779fc00"
+    "version": "2.0.4",
+    "fingerprint": "fb58ba103950bb4a3a744528f21b771e1c91145d54cd97efe8ffdbdab20cea92"
   },
   "dim_corona_bitmap_drop": {
-    "version": "2.0.3",
-    "fingerprint": "b4fa0636d6852579a628bb5f0802e0c301c096df01aca1150b439bc1399bfc27"
+    "version": "2.0.4",
+    "fingerprint": "c613bc50a14bfa3a43049c18e912f9d1a1aef2924a87f5cc7482cbbb16098168"
   },
   "dim_connect_multi": {
-    "version": "2.0.3",
-    "fingerprint": "5323138849518684d1304a229f06c6979d8ec32e67ec073aa1ce66b756b1c66d"
+    "version": "2.0.4",
+    "fingerprint": "09957c940683a48deeaced481a65e1a77564d2909abfe90503119ab010c380e2"
   },
   "dim_slate_copy_paste": {
-    "version": "2.0.3",
-    "fingerprint": "fe54999403301035827873b4e1956b5e42fcc56634646d0f17431ec1e0b38b0f"
+    "version": "2.0.4",
+    "fingerprint": "36e55b9ee318b3ae1bc124c96887cf4898d019b34854703b3a28d46736bc870c"
   },
   "dim_multi_assign": {
-    "version": "2.0.3",
-    "fingerprint": "bf2077236e2dcf7575fe26ae9db856b199fa252180dc5282770e44c6eaeb0b43"
+    "version": "2.0.4",
+    "fingerprint": "b8504a6b344993dd9923b6b700fad53ce0e859d690e457702b7dadcfc55bec91"
   },
   "dim_drop_to_surface": {
-    "version": "2.0.3",
-    "fingerprint": "21af643b0d85e6cff4d1a0f3f5f593819fcee90890f88bbe65bb7d759d799a25"
+    "version": "2.0.4",
+    "fingerprint": "bd02f8101252752f299e6c573dfa4df0f605b06eac0d9a729039c0dafc49bc32"
   },
   "dim_connect_multi_side_by_side": {
-    "version": "2.0.3",
-    "fingerprint": "edadb3fd1577b0403ee5b1675aba064f11d7cf296f7755c131a54c3cff1196af"
+    "version": "2.0.4",
+    "fingerprint": "66da13649fcf953be90adcfb64715035c869a00e031b6cb6d6d58a75d666cf01"
   },
   "dim_reference_rotation_z": {
-    "version": "2.0.3",
-    "fingerprint": "070a946725161b68e6f8a709acb45bb33867cf4f6c06fa124db2e8b70b56a285"
+    "version": "2.0.4",
+    "fingerprint": "c64ae068a31efb326b50c561cd0e7a2ddc404c8938c185f44ca101464a75514a"
   },
   "dim_align_by_points": {
-    "version": "2.0.3",
-    "fingerprint": "c0e4fe9d92f7b1bb88ea3aedcf952c5f652908b1333dd9cf264a4d9e71533422"
+    "version": "2.0.4",
+    "fingerprint": "d801db25d8fa6e9b31400969cf78f027b0d40398ac5eec27174fe1d225df4940"
   },
   "dim_composition_guides": {
-    "version": "1.0.8",
-    "fingerprint": "fe9806e091fea4969288d968fa433ebcf2ed437ea304a46fbe6823859f6adcc7"
+    "version": "1.0.9",
+    "fingerprint": "9a595494d9bc6b2e4f36cf7213a6a1c8aa83dcf82201518c40ec2059e3a68791"
   },
   "dim_prune_scene": {
     "version": "1.0.3",
     "fingerprint": "5bf004a1f51196898e2e38b74aa07c8d049d8b7199ec66b8d405d19ea98d0247"
   },
   "dim_relink_bitmaps": {
-    "version": "1.2.2",
-    "fingerprint": "5191b85d151f8266760577da09d8dc09a276f915fd2385bf49d47278270dbd8b"
+    "version": "1.2.3",
+    "fingerprint": "686bea04166ab98356feee773799fedbb4480fc7cc2cd3a8f82e90bc04d350c6"
   },
   "dim_floor_tools": {
-    "version": "1.0.4",
-    "fingerprint": "22f30dd941de08d4d3a08da16d96df7530d375f0cf5c88cf49df31fc5aa9b7ca"
+    "version": "1.0.5",
+    "fingerprint": "1f1709e57b15fc99f60882b59f3936fccc242a9056e79217869431f64e05d327"
   },
   "dim_show_textures": {
-    "version": "1.0.3",
-    "fingerprint": "414e201fd460da6495ab076042adcf61e4cf83df4fef46480b19a1f32817a402"
+    "version": "1.0.4",
+    "fingerprint": "204cd6234907b9e31743c2a91eed6818653f7d71ead15f58c3f9cea42314b0ec"
   },
   "dim_cam_explorer": {
-    "version": "1.0.5",
-    "fingerprint": "79cd802925b2b6fffe648578bd9bbf26829f6a2d4118a5d46cc488bde61c2c1c"
+    "version": "1.0.6",
+    "fingerprint": "4ee10b11a722dd5c3cbcbba10f395b0ea93fb6ce71112ee3fc450ff0c4c916d4"
   },
   "dim_foliage_tint": {
-    "version": "1.0.5",
-    "fingerprint": "b52cb3ab14f4702145d59d76735cf4a240e428f22395552a9e5569e9c6d80147"
+    "version": "1.0.6",
+    "fingerprint": "f3ab95ef9e68dc4b4f0f924b793a67824bced1771e5b544b470d93e0697dd976"
   },
   "dim_populate_terrain": {
-    "version": "1.1.3",
-    "fingerprint": "a862012d4500eeba2acae9569e4f69e4e8b3859e633e521c888c5952d00d7111"
+    "version": "1.1.4",
+    "fingerprint": "cd8c1b39efa25747c73b77373b4ce86419e0fc271cd7353471dae61992da3aad"
   },
   "dim_bitmap_tracking": {
-    "version": "1.1.3",
-    "fingerprint": "eecb3f524b22c25d738a683a2d7bef3806bfb88a77067c916516415a0298c01f"
+    "version": "1.1.4",
+    "fingerprint": "41c88b5ac1886bd26a7dc07442952fc18232dbb178b97b4ccb5113aed3b0d00f"
   },
   "dim_remove_material": {
-    "version": "1.0.3",
-    "fingerprint": "9c6cc7736beb86291164df3cf84c8571eb23390ff83f212978a170d29f356a9c"
+    "version": "1.0.4",
+    "fingerprint": "c0b15a5c3edac1500e5b24db1651a82f823a8f2faff8bfa322de0ca6d438bd32"
   },
   "dim_scene_cleaner": {
-    "version": "1.0.3",
-    "fingerprint": "f60b934765343086cdbf9933acd03a3f74afd26123387b037c15ba5c20976415"
+    "version": "1.0.4",
+    "fingerprint": "5d85a3c0da95614e989c677d2d4e40c2606d4bfc75715d1a03ff773e6f4a2cf0"
   }
 }
