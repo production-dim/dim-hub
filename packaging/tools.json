@@ -447,10 +447,18 @@
       "name": "DIM Relink Bitmaps",
       "source": "21_DIM_Relink_Bitmaps",
       "order": 21,
-      "version": "1.0.3",
+      "version": "1.1.0",
       "category": "Organization",
       "description": "Lists the missing files of the scene, finds them in your folders and relinks them.",
       "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-24",
+          "notes": [
+            "Select several files at once.",
+            "New: Find in material, Strip missing paths, Output list, Delete selected, Delete all missing bitmaps and Check for update."
+          ]
+        },
         {
           "version": "1.0.3",
           "date": "2026-12-23",
@@ -643,6 +651,24 @@
         {
           "version": "1.0.0",
           "date": "2026-12-23",
+          "notes": [
+            "First release on DIM Hub."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dim_scene_cleaner",
+      "name": "DIM Scene Cleaner",
+      "source": "29_DIM_Scene_Cleaner",
+      "order": 29,
+      "version": "1.0.0",
+      "category": "Organization",
+      "description": "Cleans junk data and known script viruses from scenes, one by one or in batch.",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-24",
           "notes": [
             "First release on DIM Hub."
           ]

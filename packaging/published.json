@@ -88,8 +88,8 @@
     "fingerprint": "5bf004a1f51196898e2e38b74aa07c8d049d8b7199ec66b8d405d19ea98d0247"
   },
   "dim_relink_bitmaps": {
-    "version": "1.0.3",
-    "fingerprint": "1e278ad57b73d376aae294ffb111010afaf2f6c5c2286d6647a97e5d0c172c36"
+    "version": "1.1.0",
+    "fingerprint": "4e26fb5fb3572c904a3aeec49bb314b0458fbbaed3ffba4081a260f5009c9d2e"
   },
   "dim_floor_tools": {
     "version": "1.0.2",
@@ -118,5 +118,9 @@
   "dim_remove_material": {
     "version": "1.0.1",
     "fingerprint": "80e5b282e3b09ec7b443a2c6cae679b4672d41cd06d26629ef610e1cc3be2336"
+  },
+  "dim_scene_cleaner": {
+    "version": "1.0.0",
+    "fingerprint": "de3d3d61f2e27a5a0bd5cc630f2a74c2fd12df28320e38d248881abdaa6d6d82"
   }
 }
