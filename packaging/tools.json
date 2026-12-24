@@ -432,10 +432,18 @@
       "name": "DIM Relink Bitmaps",
       "source": "21_DIM_Relink_Bitmaps",
       "order": 21,
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "Organization",
       "description": "Lists the missing files of the scene, finds them in your folders and relinks them.",
       "changelog": [
+        {
+          "version": "1.2.0",
+          "date": "2026-12-24",
+          "notes": [
+            "Fix: Delete works on every missing file except XRefs, also render output paths.",
+            "New type in the list: Render output."
+          ]
+        },
         {
           "version": "1.1.0",
           "date": "2026-12-24",
