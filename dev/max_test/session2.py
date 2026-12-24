@@ -19,7 +19,7 @@ def body(r):
     r.check("uninstall " + T.SINGLE, h.uninstall(T.SINGLE) is True)
     T.pump(1)
     r.check("its button is gone", T.SINGLE_BTN not in T.tool_buttons(), T.tool_buttons())
-    r.check("its macro file is gone", not os.path.isfile(os.path.join(rt.getDir(rt.Name("userMacros")), "DIMHub_mapping_tool.mcr")))
+    r.check("its macro file is gone", not os.path.isfile(os.path.join(rt.getDir(rt.Name("userMacros")), "DIMHub_dim_planter_builder.mcr")))
     r.check("its package folder is gone", not os.path.isdir(os.path.join(os.path.dirname(h.settings.path), "..", "packages", T.SINGLE)))
 
     r.line("-- uninstall installer tool (runs its Desinstalar.ms)")

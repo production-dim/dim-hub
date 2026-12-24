@@ -23,9 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
-SINGLE = "mapping_tool"          # 07, single-file
+SINGLE = "dim_planter_builder"          # 03, single-file
 INSTALLER = "dim_auto_collect"   # 00, installer kind
-SINGLE_BTN = "DIMTools_DIMHub_mapping_tool"
+SINGLE_BTN = "DIMTools_DIMHub_dim_planter_builder"
 INSTALLER_BTN = "DIMTools_DIM_Auto_Collect"
 
 

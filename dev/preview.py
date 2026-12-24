@@ -34,7 +34,7 @@ errors = []
 hub.notify.connect(lambda level, msg: errors.append(msg) if level == "error" else None)
 hub.refresh()
 assert hub.online, "local catalog did not load"
-for pid in ("viewport_capture", "viewport_recorder", "scn_layer_organizer", "vt_dim_exporter", "mapping_tool",
+for pid in ("viewport_capture", "viewport_recorder", "scn_layer_organizer", "vt_dim_exporter", "dim_planter_builder",
             "dim_auto_collect"):
     hub.install(pid)
 assert not errors, errors
@@ -49,10 +49,10 @@ assert not (DEV_ROOT / "_usermacros" / "DIMHub_dim_auto_collect.mcr").exists(), 
 assert (DEV_ROOT / "_userScripts" / "DIM_Tools" / "_Toolbar" / "DIM_Tools_Toolbar.py").is_file()
 assert (DEV_ROOT / "_startup" / "DIM_Tools_Toolbar_Startup.ms").is_file()
 bar_ids = [e["hub_id"] for e in suitebar.entries()]
-assert bar_ids == ["vt_dim_exporter", "scn_layer_organizer", "mapping_tool", "viewport_capture", "viewport_recorder"], bar_ids
+assert bar_ids == ["vt_dim_exporter", "dim_planter_builder", "scn_layer_organizer", "viewport_capture", "viewport_recorder"], bar_ids
 assert hub.toolbar_order()[0] == "dim_auto_collect" and hub.toolbar_order()[-1] == "viewport_recorder", hub.toolbar_order()
-hub.install("mapping_tool")   # reinstall: still one entry
-assert [e["hub_id"] for e in suitebar.entries()].count("mapping_tool") == 1
+hub.install("dim_planter_builder")   # reinstall: still one entry
+assert [e["hub_id"] for e in suitebar.entries()].count("dim_planter_builder") == 1
 
 # Uninstall + reinstall of the installer tool.
 assert hub.uninstall("dim_auto_collect") is False and "dim_auto_collect" in hub.registry   # required: stays
@@ -67,7 +67,7 @@ assert not errors, errors
 
 # Fake an older installed version so the Updates tab has something to show.
 reg = installer.load_registry()
-reg["mapping_tool"]["version"] = "0.9.0"
+reg["dim_planter_builder"]["version"] = "0.9.0"
 installer.save_registry(reg)
 hub.registry = installer.load_registry()
 hub.set_hidden("scn_layer_organizer", True)

@@ -72,13 +72,20 @@
     },
     {
       "id": "lds_assets_organizer",
-      "name": "LDS Assets Organizer",
+      "name": "DIM LDS Assets Organizer",
       "source": "04_DIM_LDS_Assets_Organizer",
       "order": 4,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Organization",
       "description": "Sets G-Buffer object IDs and sorts vegetation assets into the LDS > VEG layer hierarchy.",
       "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-24",
+          "notes": [
+            "Now named \"DIM LDS Assets Organizer\". The tool did not change."
+          ]
+        },
         {
           "version": "1.0.0",
           "date": "2026-12-17",
@@ -90,31 +97,20 @@
     },
     {
       "id": "scn_layer_organizer",
-      "name": "SCN Layer Organizer",
+      "name": "DIM SCN Layer Organizer",
       "source": "06_DIM_SCN_Layer_Organizer",
       "order": 6,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Organization",
       "description": "Sorts cameras, lights and geometry into the standard DIM layer structure.",
       "changelog": [
         {
-          "version": "1.0.0",
-          "date": "2026-12-17",
+          "version": "1.0.1",
+          "date": "2026-12-24",
           "notes": [
-            "First release on DIM Hub."
+            "Now named \"DIM SCN Layer Organizer\". The tool did not change."
           ]
-        }
-      ]
-    },
-    {
-      "id": "mapping_tool",
-      "name": "Mapping Tool",
-      "source": "07_DIM_Mapping_Tool",
-      "order": 7,
-      "version": "1.0.0",
-      "category": "Modeling",
-      "description": "Applies box UVW mapping to the selection with a real-world gizmo size in meters.",
-      "changelog": [
+        },
         {
           "version": "1.0.0",
           "date": "2026-12-17",
@@ -126,13 +122,20 @@
     },
     {
       "id": "viewport_capture",
-      "name": "Viewport Capture",
+      "name": "DIM Viewport Capture",
       "source": "08_DIM_Viewport_Capture",
       "order": 8,
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Capture",
       "description": "Captures the viewport cropped to the safe frame and copies it to the clipboard.",
       "changelog": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-24",
+          "notes": [
+            "Now named \"DIM Viewport Capture\". The tool did not change."
+          ]
+        },
         {
           "version": "1.0.1",
           "date": "2026-12-17",
@@ -151,13 +154,20 @@
     },
     {
       "id": "viewport_recorder",
-      "name": "Viewport Recorder",
+      "name": "DIM Viewport Recorder",
       "source": "09_DIM_Viewport_Recorder",
       "order": 9,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Capture",
       "description": "Records the viewport over a frame range and saves an H.264 MP4 next to the scene.",
       "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-24",
+          "notes": [
+            "Now named \"DIM Viewport Recorder\". The tool did not change."
+          ]
+        },
         {
           "version": "1.0.0",
           "date": "2026-12-17",
@@ -418,31 +428,6 @@
       ]
     },
     {
-      "id": "dim_prune_scene",
-      "name": "DIM Prune Scene",
-      "source": "20_DIM_Prune_Scene",
-      "order": 20,
-      "version": "1.0.3",
-      "category": "Organization",
-      "description": "Third-party, by 3DGROUND (MastaMan). Cleans the scene and removes scripted viruses.",
-      "changelog": [
-        {
-          "version": "1.0.3",
-          "date": "2026-12-23",
-          "notes": [
-            "Installer fix: no longer stops when the start-up files are read-only (Prune Scene protection)."
-          ]
-        },
-        {
-          "version": "1.0.2",
-          "date": "2026-12-21",
-          "notes": [
-            "First release on DIM Hub."
-          ]
-        }
-      ]
-    },
-    {
       "id": "dim_relink_bitmaps",
       "name": "DIM Relink Bitmaps",
       "source": "21_DIM_Relink_Bitmaps",
@@ -662,10 +647,17 @@
       "name": "DIM Scene Cleaner",
       "source": "29_DIM_Scene_Cleaner",
       "order": 29,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Organization",
       "description": "Cleans junk data and known script viruses from scenes, one by one or in batch.",
       "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-24",
+          "notes": [
+            "New icon: the orange alert triangle. The tool did not change."
+          ]
+        },
         {
           "version": "1.0.0",
           "date": "2026-12-24",

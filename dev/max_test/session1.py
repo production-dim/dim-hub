@@ -20,7 +20,7 @@ def body(r):
     ok, err = T.call(h.install, T.SINGLE)
     r.check("install single-file " + T.SINGLE, ok, err)
     r.check("its button shows once", T.tool_buttons().count(T.SINGLE_BTN) == 1, T.tool_buttons())
-    r.check("its macro is registered", os.path.isfile(os.path.join(rt.getDir(rt.Name("userMacros")), "DIMHub_mapping_tool.mcr")))
+    r.check("its macro is registered", os.path.isfile(os.path.join(rt.getDir(rt.Name("userMacros")), "DIMHub_dim_planter_builder.mcr")))
 
     ok, err = T.call(h.install, T.INSTALLER)
     r.check("install installer tool " + T.INSTALLER + " (runs its Instalar.ms)", ok, err)
