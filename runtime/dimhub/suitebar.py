@@ -1,7 +1,7 @@
-"""The shared "DIM Tools" toolbar (objectName DIMToolsToolbar) is the single owner of
-every DIM tool button, in NN order.
+"""The shared DIM Tools toolbars, one per category (categories.py), are the single owner
+of every DIM tool button, in NN order.
 
-The toolbar itself is DIM_Tools_Toolbar.py from the DIM Tools suite: it builds one
+They are built by DIM_Tools_Toolbar.py from the DIM Tools suite: it makes one
 button per <userScripts>/DIM_Tools/<Tool>/toolbar_entry.json, sorted by "order".
 Installer-kind tools write their own entry (their Instalar.ms does it). For
 single-file tools DIM Hub writes one in DIM_Tools/_hub_<id>/ that runs the tool's
@@ -16,7 +16,7 @@ import os
 import re
 import shutil
 
-from . import host, log, paths
+from . import categories, host, log, paths
 from .version import MACRO_CATEGORY
 
 HUB_PREFIX = "_hub_"
@@ -98,7 +98,7 @@ def entries():
     return out
 
 
-def write_entry(pkg_id, macro, name, version, icon, order):
+def write_entry(pkg_id, macro, name, version, icon, order, category=""):
     """Button for a DIM Hub single-file tool. Returns True if anything changed."""
     folder = entry_dir(pkg_id)
     os.makedirs(folder, exist_ok=True)
@@ -112,6 +112,8 @@ def write_entry(pkg_id, macro, name, version, icon, order):
         "version": version,
         "hub_id": pkg_id,
     }
+    if category in categories.CATEGORIES:
+        data["bar"] = category   # otherwise the toolbar module places it by its macro
     path = os.path.join(folder, "toolbar_entry.json")
     text = json.dumps(data, indent=2)
     try:

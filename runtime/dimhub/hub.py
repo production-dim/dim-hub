@@ -11,7 +11,7 @@ import sys
 import threading
 import time
 
-from . import catalog, host, installer, log, paths, suitebar
+from . import catalog, categories, host, installer, log, paths, suitebar
 from .qt import QtCore, Signal
 from .settings import Settings
 from .version import RUNTIME_VERSION
@@ -119,7 +119,7 @@ class Hub(QtCore.QObject):
             "id": pkg_id,
             "name": src.get("name", pkg_id),
             "author": src.get("author", ""),
-            "category": src.get("category", "") or "Other",
+            "category": categories.current(src.get("category", "")),
             "description": src.get("description", ""),
             "changelog": (remote or {}).get("changelog") or (local or {}).get("changelog") or [],
             "latest": (remote or {}).get("version"),
@@ -209,8 +209,9 @@ class Hub(QtCore.QObject):
             return suitebar.remove_entry(pkg_id)
         from . import macros
         suitebar.ensure_toolbar()
+        category = (self.catalog_packages().get(pkg_id) or entry).get("category", "")
         return suitebar.write_entry(pkg_id, macros.macro_name(pkg_id), entry["name"], entry["version"],
-                                    installer.icon_path(pkg_id, entry), self._order_of(pkg_id))
+                                    installer.icon_path(pkg_id, entry), self._order_of(pkg_id), category)
 
     def sync_suite_toolbar(self):
         """Bring every DIM Hub button on the DIM Tools toolbar in line (start-up,

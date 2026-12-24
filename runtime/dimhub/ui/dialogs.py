@@ -8,7 +8,7 @@ from ..qt import QtCore, QtGui, QtWidgets, Qt, Signal
 from ..version import APP_NAME, REPO_URL, RUNTIME_VERSION, DEFAULT_CATALOG_URL
 from . import icons, theme as themes
 from .cards import tool_pixmap
-from .widgets import SwitchRow
+from .widgets import SwitchRow, category_chip
 
 
 # ====================================================================== frame
@@ -208,7 +208,7 @@ class SettingsDialog(FramedDialog):
         return w
 
     def _page_toolbar(self):
-        w, lay = self._page("Toolbar", "The DIM Hub toolbar holds a button for each installed tool.")
+        w, lay = self._page("Toolbar", "Tool buttons sit on one toolbar per category: Utilities, Modeling, Camera and Materials.")
         self._switch(lay, "Show the DIM Hub toolbar", "Toolbar", "Visible", lambda _v: self._toolbar_refresh())
         self._combo_field(lay, "Button size", [("large", "Large"), ("medium", "Medium"), ("small", "Small"), ("icon", "Icon only")],
                           "Toolbar", "ButtonSize", self._toolbar_refresh)
@@ -271,7 +271,7 @@ class SettingsDialog(FramedDialog):
         lay.addWidget(_label(
             "DIM Hub is the home of the DIM Studio tools for Autodesk 3ds Max. It keeps every "
             "workstation on the same versions, installs new tools in one click and puts them all "
-            "on one toolbar.", "pageText"))
+            "on one toolbar per category.", "pageText"))
         lay.addWidget(_label(
             "Tools are published to the DIM Hub catalog on GitHub. Each update is checked against "
             "its checksum before it replaces the previous version, and your tool settings are kept.", "pageText"))
@@ -358,9 +358,7 @@ class DetailsDialog(FramedDialog):
             parts.append("v{} available".format(view["latest"]))
         col.addWidget(_label("  ·  ".join(parts), "muted"))
         chips = QtWidgets.QHBoxLayout()
-        chip = QtWidgets.QLabel(view["category"])
-        chip.setObjectName("chip")
-        chips.addWidget(chip)
+        chips.addWidget(category_chip(view["category"]))
         if view["installed"]:
             c2 = QtWidgets.QLabel("Installed")
             c2.setObjectName("chipAccent")
@@ -421,7 +419,7 @@ class ToolbarDialog(FramedDialog):
         lay = QtWidgets.QVBoxLayout(self.body)
         lay.setContentsMargins(22, 18, 22, 20)
         lay.setSpacing(12)
-        lay.addWidget(_label("Tick the tools to show on the DIM Tools toolbar. Buttons follow the tool number (00, 01, 02...). "
+        lay.addWidget(_label("Tick the tools to show on their category toolbar. Buttons follow the tool number (00, 01, 02...). "
                              "Tools with their own installer always keep their button.", "pageText"))
         self.list = QtWidgets.QListWidget()
         self.list.setObjectName("toolbarList")

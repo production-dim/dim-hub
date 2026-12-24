@@ -1,5 +1,8 @@
 """Reusable widgets: toggle switch, tab with count badge, flow layout."""
 
+import html
+
+from .. import categories
 from ..qt import QtCore, QtGui, QtWidgets, Qt, Signal
 
 
@@ -187,8 +190,29 @@ class FlowLayout(QtWidgets.QLayout):
         return y + line_h - rect.y() + m.bottom()
 
 
-# Studio categories always shown first, in this order; any other category follows.
-CATEGORY_ORDER = ("Organization", "Modeling", "Capture", "Render")
+def category_dot(category, size=10):
+    """Small disc in the category's color, or None for any other category."""
+    color = categories.COLORS.get(category)
+    if not color:
+        return None
+    pm = QtGui.QPixmap(size * 2, size * 2)
+    pm.fill(Qt.transparent)
+    p = QtGui.QPainter(pm)
+    p.setRenderHint(QtGui.QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QtGui.QColor(color))
+    p.drawEllipse(1, 1, size * 2 - 2, size * 2 - 2)
+    p.end()
+    return pm
+
+
+def category_chip(category):
+    """The category's name as a chip, with a dot in its color."""
+    color = categories.COLORS.get(category)
+    text = html.escape(category)
+    chip = QtWidgets.QLabel('<span style="color:{}">&#9679;</span> {}'.format(color, text) if color else text)
+    chip.setObjectName("chip")
+    return chip
 
 
 class CategoryChips(QtWidgets.QWidget):
@@ -208,8 +232,10 @@ class CategoryChips(QtWidgets.QWidget):
 
     def set_categories(self, counts):
         """counts: {category: number of tools in the current tab}."""
-        extra = sorted(c for c in counts if c not in CATEGORY_ORDER)
-        names = [None] + list(CATEGORY_ORDER) + extra
+        # The studio categories always come first, in this order; any other follows.
+        order = categories.CATEGORIES
+        extra = sorted(c for c in counts if c not in order)
+        names = [None] + list(order) + extra
         if self._value not in names:
             self._value = None
         clear_layout(self._lay)
@@ -217,8 +243,12 @@ class CategoryChips(QtWidgets.QWidget):
         total = sum(counts.values())
         for name in names:
             n = total if name is None else counts.get(name, 0)
-            b = QtWidgets.QPushButton("{}  {}".format(name or "All", n))
+            b = QtWidgets.QPushButton("{}{}  {}".format(" " if name in order else "", name or "All", n))   # gap after the dot
             b.setObjectName("filterChip")
+            dot = category_dot(name)
+            if dot is not None:
+                b.setIcon(QtGui.QIcon(dot))
+                b.setIconSize(QtCore.QSize(10, 10))
             b.setCheckable(True)
             b.setChecked(name == self._value)
             b.setEnabled(n > 0 or name == self._value)

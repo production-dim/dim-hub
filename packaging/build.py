@@ -166,6 +166,7 @@ def installer_info(folder):
     tb = fu / "toolbar_entry.json"
     if tb.is_file():
         data = json.loads(tb.read_text(encoding="utf-8-sig"))
+        info["bar"] = data.get("bar", "")   # its category toolbar
         info["toolbar"] = {k: data[k] for k in ("macro", "category", "label", "order", "always_on") if k in data}
     text = (fu / "Instalar.ms").read_text(encoding="utf-8-sig", errors="replace")
     m = re.search(r'local\s+TOOL_ID\s*=\s*"([^"]+)"', text)
@@ -220,6 +221,8 @@ def build_tool(tool, author, workdir):
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, dest)
         info = installer_info(folder)
+        if info.get("bar") and info["bar"] != tool["category"]:
+            raise SystemExit("{}: category is {} in tools.json but its toolbar_entry.json says {}".format(tid, tool["category"], info["bar"]))
         manifest = {
             "schema": 2,
             "kind": "installer",
@@ -510,7 +513,7 @@ def detect_changes(cfg, notes, dry_run=False):
             tool["order"] = folder_order(folder.name)
         cfg["tools"].append(tool)
         changed_cfg = True
-        print("  + new tool found: {} ({}) - set its category (Organization, Modeling, Capture or Render) and description in tools.json".format(name, tid))
+        print("  + new tool found: {} ({}) - set its category (Utilities, Modeling, Camera or Materials) and description in tools.json".format(name, tid))
 
     # Changed tools: same version as last build but different files -> patch bump.
     for tool in cfg["tools"]:

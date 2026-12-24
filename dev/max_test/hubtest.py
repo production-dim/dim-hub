@@ -82,10 +82,9 @@ def bars(name):
 
 
 def tool_buttons():
-    found = bars("DIMToolsToolbar")
-    if not found:
-        return []
-    return [a.objectName() for a in found[0].actions() if a.objectName().startswith("DIMTools_") and a.isVisible()]
+    from dimhub import toolbar
+    return [a.objectName() for _category, bar in toolbar.suite_bars(main_window())
+            for a in bar.actions() if a.objectName().startswith("DIMTools_") and a.isVisible()]
 
 
 def hub():
@@ -103,12 +102,18 @@ def call(fn, *args):
 
 
 def expected_order():
-    from dimhub import suitebar
-    return ["DIMTools_" + e["macro"] for e in suitebar.entries()]
+    """Every button, bar by bar (category order) and in NN order on each bar."""
+    from dimhub import categories, suitebar
+    import runpy
+    bar_of = runpy.run_path(suitebar.bar_path())["bar_of"]
+    entries = suitebar.entries()
+    return ["DIMTools_" + e["macro"] for c in categories.CATEGORIES for e in entries if bar_of(e) == c]
 
 
 def common_checks(r):
-    r.check("one DIM Tools toolbar", len(bars("DIMToolsToolbar")) == 1, len(bars("DIMToolsToolbar")))
+    from dimhub import categories
+    counts = {c: len(bars(n)) for c, n in categories.BAR_NAMES.items()}
+    r.check("one toolbar per category at most", bool(sum(counts.values())) and max(counts.values()) == 1, counts)
     r.check("one DIM Hub toolbar", len(bars("DIMHubToolbar")) == 1, len(bars("DIMHubToolbar")))
     hb = bars("DIMHubToolbar")
     if hb:
@@ -116,7 +121,7 @@ def common_checks(r):
         names = [w.objectName() for w in widgets if w is not None]
         r.check("DIM Hub toolbar holds only the DIM Hub button", len(names) == 1 and names[0].startswith("hubButton"), names)
     btns = tool_buttons()
-    r.check("no duplicate buttons on the DIM Tools toolbar", len(btns) == len(set(btns)), btns)
+    r.check("no duplicate buttons on the DIM Tools toolbars", len(btns) == len(set(btns)), btns)
     r.check("buttons in NN order", btns == expected_order(), "bar={} entries={}".format(btns, expected_order()))
     r.line("buttons now: " + ", ".join(btns))
 

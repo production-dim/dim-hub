@@ -1,17 +1,22 @@
 # DIM_Tools_Toolbar.py
-# DIM Studio - DIM Tools suite - shared "DIM Tools" toolbar
+# DIM Studio - DIM Tools suite - shared DIM Tools toolbars
+# Version 2.0.0 (2026-12-24): one toolbar per category (Utilities, Modeling, Camera, Materials)
 # Version 1.3.1 (2026-12-18): the icon of an on/off button changes right after a click
 # Version 1.3.0 (2026-12-18): right click ("right_click" in toolbar_entry.json)
 # Version 1.2.0 (2026-12-17): on/off buttons ("toggle" in toolbar_entry.json)
 # Version 1.1.0 (2026-12-17): buttons always show icon and name
 #
-# One toolbar for the whole suite. Every installed tool leaves a toolbar_entry.json
-# in (getDir #userScripts)\DIM_Tools\<Tool>\ and this module builds the bar from
-# those files, sorted by "order" (the NN number of the tool). Uninstalling a tool
-# removes its folder, so its button disappears on the next refresh.
+# One toolbar per category for the whole suite. Every installed tool leaves a
+# toolbar_entry.json in (getDir #userScripts)\DIM_Tools\<Tool>\ and this module builds the
+# bars from those files, each sorted by "order" (the NN number of the tool). Uninstalling a
+# tool removes its folder, so its button disappears on the next refresh; a bar without
+# buttons is hidden.
 # Shipped inside every tool package; the installer keeps the newest copy.
 #
 # toolbar_entry.json: order, macro, category, label, tooltip, icon, version, and optional
+#   bar        category of the tool: Utilities, Modeling, Camera or Materials. ("category" is
+#              the macroScript category, always "DIM Tools".) Packages older than 2.0.0 do not
+#              have it: DEFAULT_BARS places them
 #   always_on  true: the button always looks pressed (tool cannot be switched off)
 #   toggle     MAXScript expression that returns true while the tool is ON; the button
 #              shows that state (pressed = ON) and follows it when changed elsewhere
@@ -39,9 +44,30 @@ except ImportError:
 import qtmax
 from pymxs import runtime as rt
 
-TOOLBAR_VERSION = "1.3.1"
-TOOLBAR_NAME = "DIMToolsToolbar"
-TOOLBAR_TITLE = "DIM Tools"
+TOOLBAR_VERSION = "2.0.0"
+# (category, objectName), in the order the bars are placed. Materials keeps the objectName of
+# the single toolbar of 1.x: that bar is reused, and DIM Multi Assign 2.0.1 looks for its
+# list and button there.
+BARS = (
+    ("Utilities", "DIMToolsToolbar_Utilities"),
+    ("Modeling", "DIMToolsToolbar_Modeling"),
+    ("Camera", "DIMToolsToolbar_Camera"),
+    ("Materials", "DIMToolsToolbar"),
+)
+# Tools whose toolbar_entry.json has no "bar", by macro. Anything else goes to Utilities.
+DEFAULT_BARS = {
+    "RC_PendienteEntrePuntos": "Modeling", "AXEL_ConnectMulti": "Modeling",
+    "AXEL_DropToSurface": "Modeling", "AXEL_ConnectLado": "Modeling", "RotateRefZ": "Modeling",
+    "AXEL_AlinearPuntos": "Modeling", "DIM_Floor_Tools": "Modeling",
+    "DIM_Populate_Terrain": "Modeling", "DIMHub_vt_dim_exporter": "Modeling",
+    "DIMHub_dim_planter_builder": "Modeling", "DIMHub_mapping_tool": "Modeling",
+    "DIMHub_dim_geo_optimizer": "Modeling",
+    "DIM_Cam_Explorer": "Camera", "DIM_Composition_Guides": "Camera",
+    "DIMHub_viewport_capture": "Camera", "DIMHub_viewport_recorder": "Camera",
+    "AXEL_CoronaDrop": "Materials", "DIM_Foliage_Tint": "Materials",
+    "AXEL_MultiAssign": "Materials", "DIM_Remove_Material": "Materials",
+    "DIM_Show_Textures": "Materials", "AXEL_SlateCopyPaste": "Materials",
+}
 STATE_KEY = "dim_tools_toolbar_state"
 
 _state = sys.modules.get(STATE_KEY)
@@ -75,17 +101,35 @@ def read_entries():
     return entries
 
 
-def _toolbar():
+def bar_of(entry):
+    """Category (toolbar) of a toolbar_entry.json."""
+    name = entry.get("bar")
+    if name not in dict(BARS):
+        name = DEFAULT_BARS.get(entry.get("macro"), "Utilities")
+    return name
+
+
+def _toolbars(wanted):
+    """{category: QToolBar} of the bars that exist, creating the missing ones in `wanted`."""
     main = qtmax.GetQMaxMainWindow()
-    bar = main.findChild(QtWidgets.QToolBar, TOOLBAR_NAME)
-    if bar is None:
-        bar = QtWidgets.QToolBar(TOOLBAR_TITLE, main)
-        bar.setObjectName(TOOLBAR_NAME)
-        bar.setIconSize(QtCore.QSize(24, 24))
+    bars = {}
+    for category, name in BARS:
+        bar = main.findChild(QtWidgets.QToolBar, name)
+        if bar is not None:
+            bar.setWindowTitle("DIM " + category)  # the 1.x bar was "DIM Tools"
+            bars[category] = bar
+    # A new bar looks like the ones already there (DIM Hub may have restyled them).
+    model = next(iter(bars.values()), None)
+    for category, name in BARS:
+        if category in bars or category not in wanted:
+            continue
+        bar = QtWidgets.QToolBar("DIM " + category, main)
+        bar.setObjectName(name)
+        bar.setIconSize(model.iconSize() if model else QtCore.QSize(24, 24))
+        bar.setToolButtonStyle(model.toolButtonStyle() if model else QtCore.Qt.ToolButtonTextBesideIcon)
         main.addToolBar(QtCore.Qt.TopToolBarArea, bar)
-    # Icon and name on every button (DIM Hub may restyle the bar to match its theme).
-    bar.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
-    return bar
+        bars[category] = bar
+    return bars
 
 
 def _is_on(entry):
@@ -161,22 +205,29 @@ class _RightClick(QtCore.QObject):
 
 
 def refresh():
-    """Rebuild the DIM Tools toolbar from the installed tools, in NN order."""
-    bar = _toolbar()
-    for action in list(bar.actions()):
-        if action.objectName().startswith("DIMTools_"):
-            bar.removeAction(action)
-            action.deleteLater()
+    """Rebuild the toolbars from the installed tools, in NN order on each one."""
+    entries = read_entries()
+    bars = _toolbars({bar_of(entry) for entry in entries})
+    for bar in bars.values():
+        for action in list(bar.actions()):
+            if action.objectName().startswith("DIMTools_"):
+                bar.removeAction(action)
+                action.deleteLater()
+    used = set()
     _state.actions = {}
     _state.toggles = {}
-    for entry in read_entries():
+    for entry in entries:
+        category = bar_of(entry)
+        bar = bars[category]
         if entry.get("widget_module"):
             manager = getattr(sys.modules.get(entry["widget_module"]), "manager", None)
             widget_action = getattr(manager, "action", None)
             if widget_action is not None and not getattr(manager, "closed", False):
                 try:
-                    bar.removeAction(widget_action)
+                    for other in bars.values():
+                        other.removeAction(widget_action)
                     bar.addAction(widget_action)
+                    used.add(category)
                     _state.actions[entry["macro"]] = widget_action
                 except RuntimeError:
                     pass
@@ -201,7 +252,9 @@ def refresh():
             if button is not None:
                 _RightClick(button, entry)  # owned by the button
         _state.actions[entry["macro"]] = action
-    bar.setVisible(bool(_state.actions))
+        used.add(category)
+    for category, bar in bars.items():
+        bar.setVisible(category in used)
     timer = getattr(_state, "timer", None)
     if timer is not None:  # it may belong to an older version of this file
         timer.stop()
@@ -224,7 +277,7 @@ def refresh_when_ready(attempt=0):
         if attempt < 10:
             QtCore.QTimer.singleShot(1500, lambda: refresh_when_ready(attempt + 1))
         else:
-            print("[DIM Tools toolbar] could not build the toolbar: %s" % exc)
+            print("[DIM Tools toolbar] could not build the toolbars: %s" % exc)
 
 
 refresh_when_ready()

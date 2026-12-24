@@ -22,7 +22,7 @@ os.environ["DIMHUB_DEV_ROOT"] = str(DEV_ROOT)
 sys.path.insert(0, str(PROJECT / "runtime"))
 
 import dimhub  # noqa: E402
-from dimhub import hub as hubmod, installer, suitebar, toolbar  # noqa: E402
+from dimhub import categories, hub as hubmod, installer, suitebar, toolbar  # noqa: E402
 from dimhub.qt import QtCore, QtWidgets, Qt  # noqa: E402
 
 app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -50,6 +50,8 @@ assert (DEV_ROOT / "_userScripts" / "DIM_Tools" / "_Toolbar" / "DIM_Tools_Toolba
 assert (DEV_ROOT / "_startup" / "DIM_Tools_Toolbar_Startup.ms").is_file()
 bar_ids = [e["hub_id"] for e in suitebar.entries()]
 assert bar_ids == ["vt_dim_exporter", "dim_planter_builder", "scn_layer_organizer", "viewport_capture", "viewport_recorder"], bar_ids
+assert [e["bar"] for e in suitebar.entries()] == ["Modeling", "Modeling", "Utilities", "Camera", "Camera"]
+assert set(v["category"] for v in hub.discover()) == set(categories.CATEGORIES)
 assert hub.toolbar_order()[0] == "dim_auto_collect" and hub.toolbar_order()[-1] == "viewport_recorder", hub.toolbar_order()
 hub.install("dim_planter_builder")   # reinstall: still one entry
 assert [e["hub_id"] for e in suitebar.entries()].count("dim_planter_builder") == 1
@@ -109,9 +111,9 @@ mgr.select_tab("installed")
 snap(mgr, "01_installed", (1120, 810))
 mgr.select_tab("discover")
 snap(mgr, "02_discover", (1120, 810))
-mgr.category._pick("Capture")
-assert {c.view["id"] for c in mgr.findChildren(QtWidgets.QFrame) if hasattr(c, "view")} <= {"viewport_capture", "viewport_recorder"}
-snap(mgr, "02b_discover_capture", (1120, 810))
+mgr.category._pick("Camera")
+assert {c.view["id"] for c in mgr.findChildren(QtWidgets.QFrame) if hasattr(c, "view")} <= {"viewport_capture", "viewport_recorder", "dim_cam_explorer", "dim_composition_guides"}
+snap(mgr, "02b_discover_camera", (1120, 810))
 mgr.category._pick(None)
 mgr.select_tab("updates")
 snap(mgr, "03_updates", (1120, 810))

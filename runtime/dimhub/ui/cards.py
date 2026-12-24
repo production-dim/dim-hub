@@ -4,6 +4,7 @@ import os
 
 from ..qt import QAction, QtCore, QtGui, QtWidgets, Qt, Signal
 from . import icons
+from .widgets import category_chip
 
 CARD_W = 350       # preferred width
 CARD_MIN_W = 330   # the grid stretches cards from this width to fill each row
@@ -152,10 +153,11 @@ class PackageCard(QtWidgets.QFrame):
             up.setObjectName("chipAccent")
             bottom.addWidget(up, 0, Qt.AlignVCenter)
         if not draggable and not view.get("has_update"):
-            chip = QtWidgets.QLabel(view["category"])
-            chip.setObjectName("chipAccent" if (mode == "discover" and view["installed"]) else "chip")
             if mode == "discover" and view["installed"]:
-                chip.setText("Installed")
+                chip = QtWidgets.QLabel("Installed")
+                chip.setObjectName("chipAccent")
+            else:
+                chip = category_chip(view["category"])
             bottom.addWidget(chip, 0, Qt.AlignVCenter)
 
         more = QtWidgets.QToolButton()

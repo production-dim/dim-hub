@@ -1,5 +1,6 @@
 """Themes and the Manager/Settings stylesheet. DIM orange is the default."""
 
+from .. import categories
 from . import icons
 
 THEMES = {
@@ -50,6 +51,20 @@ DEFAULT = "dim-orange"
 
 def get(name):
     return THEMES.get(name) or THEMES[DEFAULT]
+
+
+def _mix(a, b, amount):
+    """`amount` of color a over color b, both "#rrggbb"."""
+    pair = zip((int(a[i:i + 2], 16) for i in (1, 3, 5)), (int(b[i:i + 2], 16) for i in (1, 3, 5)))
+    return "#" + "".join("{:02x}".format(int(round(x * amount + y * (1 - amount)))) for x, y in pair)
+
+
+def for_category(t, category):
+    """The theme with the category's color as its accent (its 3ds Max toolbar)."""
+    color = categories.COLORS[category]
+    if color == THEMES[DEFAULT]["accent"]:
+        return t
+    return dict(t, accent=color, accent_light=_mix(color, t["text"], 0.7), accent_fill=_mix(color, t["bg"], 0.16))
 
 
 def qss(t):
